@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Gym Calories">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#4f46e5">
-<meta name="app-version" content="3">
+<meta name="app-version" content="4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -127,7 +127,41 @@ a{color:#4f46e5}
 .more details{background:var(--panel)}
 #dashList{display:none}
 .upd{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fef3c7;color:#78350f;border-radius:14px;padding:10px 14px;margin:10px 0 4px;font-weight:600;font-size:15px}
-.upd[hidden]{display:none}.upd .btn{white-space:nowrap}
+.upd[hidden]{display:none}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:10px 0 12px;background:var(--panel);box-shadow:var(--sh)}
+.tabs button{padding:11px;font-size:16px}
+.wtabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.wtabs button{font:inherit;font-weight:600;font-size:14px;line-height:1.2;padding:10px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.wtabs button small{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:3px}
+.wtabs button[aria-pressed="true"]{background:#4f46e5;color:#fff;border-color:#4f46e5}.wtabs button[aria-pressed="true"] small{color:#e0e7ff}
+.wh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.wh b{font-size:18px}.wh span{color:var(--muted);font-size:14px}
+.rest-day{font-weight:600;margin:0}
+.ex{background:var(--panel);border-radius:16px;padding:14px;margin-top:12px;box-shadow:var(--sh)}
+.exh{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center}
+.exh b{display:block;font-size:17px;line-height:1.25}.exh small{color:var(--muted);font-size:13px}
+.pic,.ph{width:84px;height:84px;border-radius:12px;object-fit:cover;background:#fff;display:grid;place-items:center;font:700 30px 'Barlow',sans-serif;color:#4f46e5;cursor:pointer}
+.ph{background:var(--bg);cursor:default}
+.srow{display:grid;grid-template-columns:24px minmax(0,1fr) 62px 54px 44px;gap:6px;align-items:center;margin-top:8px}
+.srow.sh{font-size:12px;color:var(--muted);font-weight:600;margin-top:12px}.srow.sh span:nth-child(n+3){text-align:center}
+.srow .sn{font-weight:700;text-align:center}.srow .pv{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow input{padding:8px 4px;text-align:center;font-weight:600}
+.srow .ok{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:18px;color:var(--muted);cursor:pointer}
+.srow.done .ok{background:#10b981;color:#fff;border-color:#10b981}.srow.done input{background:rgba(16,185,129,.14)}
+.eb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.eb .btn{padding:8px 12px}
+.ed input{margin-top:8px}
+.days button{padding:8px 2px;font-size:13px}
+.sheet{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:20;display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.sheet-in{background:var(--panel);width:100%;max-width:720px;margin:0 auto;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:12px}
+.pk{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:6px;cursor:pointer;display:grid;gap:4px;text-align:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chips button{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.chips button[aria-pressed="true"]{background:#4f46e5;color:#fff;border-color:#4f46e5}
+.pk small{color:var(--muted)}
+.pk img,.pk .ph{width:100%;height:84px;object-fit:cover;border-radius:8px;background:#fff}
+.rest{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;align-items:center;gap:8px;background:#0f172a;color:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:560px;margin:0 auto}
+.rest[hidden]{display:none}.rest b{font-size:26px;flex:1}.rest button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px;background:#334155;color:#fff;cursor:pointer}
+#tabWork{padding-bottom:80px}
+.upd .btn{white-space:nowrap}
 .datebar input{min-width:0;padding:10px 8px}.datebar .btn{padding:10px 10px}
 </style>
 </head>
@@ -137,6 +171,9 @@ a{color:#4f46e5}
 
   <div id="updBar" class="upd" hidden><span>A new version of the app is ready.</span><button type="button" class="btn" id="updNow">Update now</button></div>
 
+  <div class="seg tabs" id="tabs" role="group" aria-label="Section"><button type="button" data-v="food" aria-pressed="true">Food</button><button type="button" data-v="work" aria-pressed="false">Workout</button></div>
+
+  <div id="tabFood">
   <section class="panel today" aria-label="Today" aria-live="polite">
     <div class="th"><span id="dLbl">Today</span><span id="dLeft"></span></div>
     <div class="big"><span id="dEat">0</span><span class="of">/ <span id="dTgt">0</span> kcal</span></div>
@@ -286,6 +323,58 @@ a{color:#4f46e5}
     </details>
     <div style="margin-top:14px"><button type="button" class="btn ghost" id="clearBtn">Clear this day</button></div>
   </section>
+  </div>
+
+  <div id="tabWork" hidden>
+    <div class="wtabs" id="wTabs" role="group" aria-label="Workout"></div>
+    <section class="panel" style="margin-top:12px" aria-live="polite">
+      <div id="wHead"></div>
+      <div id="wPlanEdit" hidden>
+        <label for="wpName">Workout name</label><input id="wpName">
+        <div class="lbl">Days for this workout</div><div class="seg days" id="wpDays"></div>
+        <div class="lbl">Add an exercise</div>
+        <div class="add">
+          <button type="button" class="btn wide" id="wpLib">+ Add from exercise library (750 exercises)</button>
+          <label class="wide" style="margin:4px 0 0" for="wpExS">Sets for new exercises</label>
+          <input id="wpExS" class="wide" type="number" inputmode="numeric" min="1" max="10" value="3">
+        </div>
+        <details><summary>Or type your own exercise</summary>
+        <div class="add">
+          <input id="wpExN" class="wide" placeholder="Exercise name" aria-label="New exercise name">
+          <input id="wpExM" class="wide" placeholder="Muscle (e.g. Chest)" aria-label="Muscle group">
+          <button type="button" class="btn wide" id="wpAddEx">Add exercise</button>
+        </div></details>
+        <p class="note">Tap Picture on an exercise to change its picture. Use ↑ ↓ to change the order.</p>
+      </div>
+      <button type="button" class="btn ghost" id="wEditBtn" style="margin-top:12px">Edit plan</button>
+    </section>
+    <div id="wList"></div>
+    <div id="wFoot" class="panel" style="margin-top:14px">
+      <button type="button" class="btn" id="wFinish" style="width:100%;padding:14px;font-size:17px">Finish workout</button>
+      <p class="note" id="wMsg" aria-live="polite" style="margin-top:8px">Tap ✓ after each set. Your numbers save as you go, and next time they show under Previous.</p>
+    </div>
+    <details>
+      <summary>Workouts: add, delete or reset</summary>
+      <div class="add">
+        <button type="button" class="btn ghost wide" id="wpNew">+ New workout</button>
+        <button type="button" class="btn ghost wide" id="wpDel">Delete this workout</button>
+        <button type="button" class="btn ghost wide" id="wpReset">Reset to my original 3-day plan</button>
+      </div>
+      <p class="note">Exercise pictures: free-exercise-db (public domain).</p>
+    </details>
+  </div>
+
+  <div id="picBox" class="sheet" hidden role="dialog" aria-label="Choose a picture">
+    <div class="sheet-in">
+      <div class="wh"><b id="picTitle">Choose a picture</b><button type="button" class="btn ghost" id="picClose">Close</button></div>
+      <input id="picQ" type="search" placeholder="Search, e.g. bench press" aria-label="Search exercises">
+      <div id="picG" class="chips" role="group" aria-label="Muscle group"></div>
+      <div id="picList" class="pgrid"></div>
+      <p class="note" id="picMore"></p>
+    </div>
+  </div>
+
+  <div id="rest" class="rest" hidden aria-live="polite"><span>Rest</span><b id="restT">1:30</b><button type="button" data-r="-15">−15s</button><button type="button" data-r="15">+15s</button><button type="button" data-r="skip">Skip</button></div>
 </main>
 <script>
 (function(){
@@ -560,19 +649,20 @@ a{color:#4f46e5}
     var w1=XLSX.utils.aoa_to_sheet(sum),w2=XLSX.utils.aoa_to_sheet(det);
     w1['!cols']=[{wch:12},{wch:15},{wch:12},{wch:10},{wch:9},{wch:7},{wch:11}];w2['!cols']=[{wch:12},{wch:11},{wch:32},{wch:14},{wch:15},{wch:12},{wch:10},{wch:9}];
     var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,w1,'Daily totals');XLSX.utils.book_append_sheet(wb,w2,'Food details');
+    var wr=workoutRows();if(wr.length>1){var w3=XLSX.utils.aoa_to_sheet(wr);w3['!cols']=[{wch:12},{wch:24},{wch:36},{wch:5},{wch:7},{wch:6},{wch:12}];XLSX.utils.book_append_sheet(wb,w3,'Workouts')}
     return {n:days.length,blob:new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:MIME})};
   }
   function driveSave(action,d0,s0){
     function finish(){submitting=false;subState()}
     if(!window.XLSX){dMsg('Excel tools did not load. Check your internet and reopen the app.');finish();return}
-    if(!Object.keys(logs).some(function(d){return logs[d]&&logs[d].length})){dMsg('Nothing is logged yet.');finish();return}
+    if(!Object.keys(logs).some(function(d){return logs[d]&&logs[d].length})&&!Object.keys(wlog).length){dMsg('Nothing is logged yet.');finish();return}
     if(!tok()){signIn(action,d0,s0);return}
     var x=buildXlsx();
     dMsg('Saving to Google Drive…');
     getFolder().then(function(folder){return upload(folder,x.blob)}).then(function(r){
       gd.link=r.webViewLink||gd.link;sv('gymgd',gd);
       if(action==='submit'&&d0){sub[d0]=s0;sv('gymsub',sub)}
-      dMsg('Saved '+NAME+' in your "'+FOLDER+'" Drive folder, with '+x.n+' day(s).');
+      var nw=Object.keys(wlog).length;dMsg('Saved '+NAME+' in your "'+FOLDER+'" Drive folder: '+x.n+' food day(s)'+(nw?' and '+nw+' workout(s)':'')+'.');
       submitting=false;dShow();subState();
     }).catch(function(e){
       if(e&&e.code===401){signIn(action,d0,s0);return}
@@ -602,7 +692,7 @@ a{color:#4f46e5}
   // Backup and restore
   function bkMsg(t){$('bkMsg').textContent=t}
   $('bkBtn').addEventListener('click',function(){
-    $('bkTxt').value=JSON.stringify({app:'gym-calories',v:1,saved:new Date().toISOString(),settings:ld('gymcal',null),foods:F,logs:logs,water:water});
+    $('bkTxt').value=JSON.stringify({app:'gym-calories',v:1,saved:new Date().toISOString(),settings:ld('gymcal',null),foods:F,logs:logs,water:water,plans:plans,workouts:wlog});
     bkMsg('Backup text is ready. Tap Copy all backup text, then paste it into a note or a Google Doc.');
   });
   $('bkCopy').addEventListener('click',function(){
@@ -619,6 +709,7 @@ a{color:#4f46e5}
     if(!o||o.app!=='gym-calories'||!Array.isArray(o.foods)||!o.logs||typeof o.logs!=='object'){bkMsg('That doesn’t look like a backup from this app.');return}
     if(!confirm('Replace everything on this phone with this backup?'))return;
     F=o.foods;logs=o.logs;sv('gymfoods2',F);sv('gymlogs',logs);water=(o.water&&typeof o.water==='object')?o.water:{};sv('gymwater',water);
+    if(Array.isArray(o.plans)&&o.plans.length){plans=o.plans;savePlans();pickToday()}if(o.workouts&&typeof o.workouts==='object'){wlog=o.workouts;sv('gymwlog',wlog)}
     var c=o.settings;
     if(c){sv('gymcal',c);st.units=c.units||'metric';st.sex=c.sex||'m';['age','wt','ht','act','goal'].forEach(function(k){if(c[k]!=null)$(k).value=c[k]});pressed('units',st.units);pressed('sex',st.sex);labels()}
     resetForm();fillFoods();renderFL();calc();renderLog();bkMsg('Backup restored.');
@@ -641,6 +732,235 @@ a{color:#4f46e5}
     if(pend.a==='submit'){submitting=true;if(pend.d&&pend.d!==day)setDay(pend.d);$('subMsg').textContent='Submitting…'}
     driveSave(pend.a,pend.d,pend.s);
   }
+
+  // ---------- Workouts ----------
+  // Pictures: free-exercise-db (github.com/yuhonas/free-exercise-db), public domain (Unlicense).
+  var IMG='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+  var GROUPS=['Chest','Back','Shoulders','Arms','Legs','Core','Cardio'];
+  var LIB='Alternating Floor Press~Alternating_Floor_Press~0|Around The Worlds~Around_The_Worlds~0|Barbell Bench Press - Medium Grip~Barbell_Bench_Press_-_Medium_Grip~0|Barbell Guillotine Bench Press~Barbell_Guillotine_Bench_Press~0|Barbell Incline Bench Press - Medium Grip~Barbell_Incline_Bench_Press_-_Medium_Grip~0|Bench Press - With Bands~Bench_Press_-_With_Bands~0|Bent-Arm Dumbbell Pullover~Bent-Arm_Dumbbell_Pullover~0|Bodyweight Flyes~Bodyweight_Flyes~0|Butterfly~Butterfly~0|Cable Chest Press~Cable_Chest_Press~0|Cable Crossover~Cable_Crossover~0|Cable Iron Cross~Cable_Iron_Cross~0|Chain Press~Chain_Press~0|Chest Push (multiple response)~Chest_Push_multiple_response~0|Chest Push (single response)~Chest_Push_single_response~0|Chest Push from 3 point stance~Chest_Push_from_3_point_stance~0|Chest Push with Run Release~Chest_Push_with_Run_Release~0|Clock Push-Up~Clock_Push-Up~0|Cross Over - With Bands~Cross_Over_-_With_Bands~0|Decline Barbell Bench Press~Decline_Barbell_Bench_Press~0|Decline Dumbbell Bench Press~Decline_Dumbbell_Bench_Press~0|Decline Dumbbell Flyes~Decline_Dumbbell_Flyes~0|Decline Push-Up~Decline_Push-Up~0|Decline Smith Press~Decline_Smith_Press~0|Dips - Chest Version~Dips_-_Chest_Version~0|Drop Push~Drop_Push~0|Dumbbell Bench Press~Dumbbell_Bench_Press~0|Dumbbell Bench Press with Neutral Grip~Dumbbell_Bench_Press_with_Neutral_Grip~0|Dumbbell Flyes~Dumbbell_Flyes~0|Extended Range One-Arm Kettlebell Floor Press~Extended_Range_One-Arm_Kettlebell_Floor_Press~0|Flat Bench Cable Flyes~Flat_Bench_Cable_Flyes~0|Forward Drag with Press~Forward_Drag_with_Press~0|Front Raise And Pullover~Front_Raise_And_Pullover~0|Hammer Grip Incline DB Bench Press~Hammer_Grip_Incline_DB_Bench_Press~0|Heavy Bag Thrust~Heavy_Bag_Thrust~0|Incline Cable Chest Press~Incline_Cable_Chest_Press~0|Incline Cable Flye~Incline_Cable_Flye~0|Incline Dumbbell Bench With Palms Facing In~Incline_Dumbbell_Bench_With_Palms_Facing_In~0|Incline Dumbbell Flyes~Incline_Dumbbell_Flyes~0|Incline Dumbbell Flyes - With A Twist~Incline_Dumbbell_Flyes_-_With_A_Twist~0|Incline Dumbbell Press~Incline_Dumbbell_Press~0|Incline Push-Up~Incline_Push-Up~0|Incline Push-Up Depth Jump~Incline_Push-Up_Depth_Jump~0|Incline Push-Up Medium~Incline_Push-Up_Medium~0|Incline Push-Up Reverse Grip~Incline_Push-Up_Reverse_Grip~0|Incline Push-Up Wide~Incline_Push-Up_Wide~0|Isometric Chest Squeezes~Isometric_Chest_Squeezes~0|Isometric Wipers~Isometric_Wipers~0|Leg-Over Floor Press~Leg-Over_Floor_Press~0|Leverage Chest Press~Leverage_Chest_Press~0|Leverage Decline Chest Press~Leverage_Decline_Chest_Press~0|Leverage Incline Chest Press~Leverage_Incline_Chest_Press~0|Low Cable Crossover~Low_Cable_Crossover~0|Machine Bench Press~Machine_Bench_Press~0|Medicine Ball Chest Pass~Medicine_Ball_Chest_Pass~0|Neck Press~Neck_Press~0|One Arm Dumbbell Bench Press~One_Arm_Dumbbell_Bench_Press~0|One-Arm Flat Bench Dumbbell Flye~One-Arm_Flat_Bench_Dumbbell_Flye~0|One-Arm Kettlebell Floor Press~One-Arm_Kettlebell_Floor_Press~0|Plyo Kettlebell Pushups~Plyo_Kettlebell_Pushups~0|Plyo Push-up~Plyo_Push-up~0|Push Up to Side Plank~Push_Up_to_Side_Plank~0|Push-Up Wide~Push-Up_Wide~0|Push-Ups With Feet Elevated~Push-Ups_With_Feet_Elevated~0|Push-Ups With Feet On An Exercise Ball~Push-Ups_With_Feet_On_An_Exercise_Ball~0|Pushups~Pushups~0|Pushups (Close and Wide Hand Positions)~Pushups_Close_and_Wide_Hand_Positions~0|Single-Arm Cable Crossover~Single-Arm_Cable_Crossover~0|Single-Arm Push-Up~Single-Arm_Push-Up~0|Smith Machine Bench Press~Smith_Machine_Bench_Press~0|Smith Machine Decline Press~Smith_Machine_Decline_Press~0|Smith Machine Incline Bench Press~Smith_Machine_Incline_Bench_Press~0|Standing Cable Chest Press~Standing_Cable_Chest_Press~0|Straight-Arm Dumbbell Pullover~Straight-Arm_Dumbbell_Pullover~0|Suspended Push-Up~Suspended_Push-Up~0|Svend Press~Svend_Press~0|Wide-Grip Barbell Bench Press~Wide-Grip_Barbell_Bench_Press~0|Wide-Grip Decline Barbell Bench Press~Wide-Grip_Decline_Barbell_Bench_Press~0|Wide-Grip Decline Barbell Pullover~Wide-Grip_Decline_Barbell_Pullover~0|Alternating Kettlebell Row~Alternating_Kettlebell_Row~1|Alternating Renegade Row~Alternating_Renegade_Row~1|Atlas Stone Trainer~Atlas_Stone_Trainer~1|Atlas Stones~Atlas_Stones~1|Axle Deadlift~Axle_Deadlift~1|Band Assisted Pull-Up~Band_Assisted_Pull-Up~1|Barbell Deadlift~Barbell_Deadlift~1|Bent Over Barbell Row~Bent_Over_Barbell_Row~1|Bent Over One-Arm Long Bar Row~Bent_Over_One-Arm_Long_Bar_Row~1|Bent Over Two-Arm Long Bar Row~Bent_Over_Two-Arm_Long_Bar_Row~1|Bent Over Two-Dumbbell Row~Bent_Over_Two-Dumbbell_Row~1|Bent Over Two-Dumbbell Row With Palms In~Bent_Over_Two-Dumbbell_Row_With_Palms_In~1|Bent-Arm Barbell Pullover~Bent-Arm_Barbell_Pullover~1|Bodyweight Mid Row~Bodyweight_Mid_Row~1|Cable Incline Pushdown~Cable_Incline_Pushdown~1|Catch and Overhead Throw~Catch_and_Overhead_Throw~1|Chin-Up~Chin-Up~1|Close-Grip Front Lat Pulldown~Close-Grip_Front_Lat_Pulldown~1|Deadlift with Bands~Deadlift_with_Bands~1|Deadlift with Chains~Deadlift_with_Chains~1|Deficit Deadlift~Deficit_Deadlift~1|Dumbbell Incline Row~Dumbbell_Incline_Row~1|Elevated Cable Rows~Elevated_Cable_Rows~1|Full Range-Of-Motion Lat Pulldown~Full_Range-Of-Motion_Lat_Pulldown~1|Gironda Sternum Chins~Gironda_Sternum_Chins~1|Hyperextensions (Back Extensions)~Hyperextensions_Back_Extensions~1|Hyperextensions With No Hyperextension Bench~Hyperextensions_With_No_Hyperextension_Bench~1|Incline Bench Pull~Incline_Bench_Pull~1|Inverted Row~Inverted_Row~1|Inverted Row with Straps~Inverted_Row_with_Straps~1|Keg Load~Keg_Load~1|Kipping Muscle Up~Kipping_Muscle_Up~1|Kneeling High Pulley Row~Kneeling_High_Pulley_Row~1|Kneeling Single-Arm High Pulley Row~Kneeling_Single-Arm_High_Pulley_Row~1|Leverage High Row~Leverage_High_Row~1|Leverage Iso Row~Leverage_Iso_Row~1|London Bridges~London_Bridges~1|Lying Cambered Barbell Row~Lying_Cambered_Barbell_Row~1|Lying T-Bar Row~Lying_T-Bar_Row~1|Middle Back Shrug~Middle_Back_Shrug~1|Mixed Grip Chin~Mixed_Grip_Chin~1|Muscle Up~Muscle_Up~1|One Arm Chin-Up~One_Arm_Chin-Up~1|One Arm Lat Pulldown~One_Arm_Lat_Pulldown~1|One-Arm Dumbbell Row~One-Arm_Dumbbell_Row~1|One-Arm Kettlebell Row~One-Arm_Kettlebell_Row~1|One-Arm Long Bar Row~One-Arm_Long_Bar_Row~1|Overhead Slam~Overhead_Slam~1|Pullups~Pullups~1|Rack Pull with Bands~Rack_Pull_with_Bands~1|Rack Pulls~Rack_Pulls~1|Reverse Band Deadlift~Reverse_Band_Deadlift~1|Reverse Grip Bent-Over Rows~Reverse_Grip_Bent-Over_Rows~1|Rocky Pull-Ups/Pulldowns~Rocky_Pull-Ups_Pulldowns~1|Rope Climb~Rope_Climb~1|Rope Straight-Arm Pulldown~Rope_Straight-Arm_Pulldown~1|Seated Cable Rows~Seated_Cable_Rows~1|Seated Good Mornings~Seated_Good_Mornings~1|Seated One-arm Cable Pulley Rows~Seated_One-arm_Cable_Pulley_Rows~1|Shotgun Row~Shotgun_Row~1|Side To Side Chins~Side_To_Side_Chins~1|Sled Row~Sled_Row~1|Smith Machine Bent Over Row~Smith_Machine_Bent_Over_Row~1|Stiff Leg Barbell Good Morning~Stiff_Leg_Barbell_Good_Morning~1|Straight Bar Bench Mid Rows~Straight_Bar_Bench_Mid_Rows~1|Straight-Arm Pulldown~Straight-Arm_Pulldown~1|Suspended Row~Suspended_Row~1|T-Bar Row with Handle~T-Bar_Row_with_Handle~1|Two-Arm Kettlebell Row~Two-Arm_Kettlebell_Row~1|Underhand Cable Pulldowns~Underhand_Cable_Pulldowns~1|V-Bar Pulldown~V-Bar_Pulldown~1|V-Bar Pullup~V-Bar_Pullup~1|Weighted Ball Hyperextension~Weighted_Ball_Hyperextension~1|Weighted Pull Ups~Weighted_Pull_Ups~1|Wide-Grip Lat Pulldown~Wide-Grip_Lat_Pulldown~1|Wide-Grip Pulldown Behind The Neck~Wide-Grip_Pulldown_Behind_The_Neck~1|Wide-Grip Rear Pull-Up~Wide-Grip_Rear_Pull-Up~1|Alternating Cable Shoulder Press~Alternating_Cable_Shoulder_Press~2|Alternating Deltoid Raise~Alternating_Deltoid_Raise~2|Alternating Kettlebell Press~Alternating_Kettlebell_Press~2|Anti-Gravity Press~Anti-Gravity_Press~2|Arnold Dumbbell Press~Arnold_Dumbbell_Press~2|Back Flyes - With Bands~Back_Flyes_-_With_Bands~2|Backward Medicine Ball Throw~Backward_Medicine_Ball_Throw~2|Band Pull Apart~Band_Pull_Apart~2|Barbell Incline Shoulder Raise~Barbell_Incline_Shoulder_Raise~2|Barbell Rear Delt Row~Barbell_Rear_Delt_Row~2|Barbell Shoulder Press~Barbell_Shoulder_Press~2|Barbell Shrug~Barbell_Shrug~2|Barbell Shrug Behind The Back~Barbell_Shrug_Behind_The_Back~2|Battling Ropes~Battling_Ropes~2|Bent Over Dumbbell Rear Delt Raise With Head On Bench~Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench~2|Bent Over Low-Pulley Side Lateral~Bent_Over_Low-Pulley_Side_Lateral~2|Bradford/Rocky Presses~Bradford_Rocky_Presses~2|Cable Internal Rotation~Cable_Internal_Rotation~2|Cable Rear Delt Fly~Cable_Rear_Delt_Fly~2|Cable Rope Rear-Delt Rows~Cable_Rope_Rear-Delt_Rows~2|Cable Seated Lateral Raise~Cable_Seated_Lateral_Raise~2|Cable Shoulder Press~Cable_Shoulder_Press~2|Cable Shrugs~Cable_Shrugs~2|Calf-Machine Shoulder Shrug~Calf-Machine_Shoulder_Shrug~2|Car Drivers~Car_Drivers~2|Circus Bell~Circus_Bell~2|Clean and Jerk~Clean_and_Jerk~2|Clean and Press~Clean_and_Press~2|Clean Shrug~Clean_Shrug~2|Crucifix~Crucifix~2|Cuban Press~Cuban_Press~2|Double Kettlebell Jerk~Double_Kettlebell_Jerk~2|Double Kettlebell Push Press~Double_Kettlebell_Push_Press~2|Double Kettlebell Snatch~Double_Kettlebell_Snatch~2|Dumbbell Incline Shoulder Raise~Dumbbell_Incline_Shoulder_Raise~2|Dumbbell Lying One-Arm Rear Lateral Raise~Dumbbell_Lying_One-Arm_Rear_Lateral_Raise~2|Dumbbell Lying Rear Lateral Raise~Dumbbell_Lying_Rear_Lateral_Raise~2|Dumbbell One-Arm Shoulder Press~Dumbbell_One-Arm_Shoulder_Press~2|Dumbbell One-Arm Upright Row~Dumbbell_One-Arm_Upright_Row~2|Dumbbell Raise~Dumbbell_Raise~2|Dumbbell Scaption~Dumbbell_Scaption~2|Dumbbell Shoulder Press~Dumbbell_Shoulder_Press~2|Dumbbell Shrug~Dumbbell_Shrug~2|External Rotation~External_Rotation~2|External Rotation with Band~External_Rotation_with_Band~2|External Rotation with Cable~External_Rotation_with_Cable~2|Face Pull~Face_Pull~2|Front Cable Raise~Front_Cable_Raise~2|Front Dumbbell Raise~Front_Dumbbell_Raise~2|Front Incline Dumbbell Raise~Front_Incline_Dumbbell_Raise~2|Front Plate Raise~Front_Plate_Raise~2|Front Two-Dumbbell Raise~Front_Two-Dumbbell_Raise~2|Handstand Push-Ups~Handstand_Push-Ups~2|Internal Rotation with Band~Internal_Rotation_with_Band~2|Iron Cross~Iron_Cross~2|Isometric Neck Exercise - Front And Back~Isometric_Neck_Exercise_-_Front_And_Back~2|Isometric Neck Exercise - Sides~Isometric_Neck_Exercise_-_Sides~2|Jerk Balance~Jerk_Balance~2|Kettlebell Arnold Press~Kettlebell_Arnold_Press~2|Kettlebell Pirate Ships~Kettlebell_Pirate_Ships~2|Kettlebell Seated Press~Kettlebell_Seated_Press~2|Kettlebell Seesaw Press~Kettlebell_Seesaw_Press~2|Kettlebell Sumo High Pull~Kettlebell_Sumo_High_Pull~2|Kettlebell Thruster~Kettlebell_Thruster~2|Kettlebell Turkish Get-Up (Lunge style)~Kettlebell_Turkish_Get-Up_Lunge_style~2|Kettlebell Turkish Get-Up (Squat style)~Kettlebell_Turkish_Get-Up_Squat_style~2|Kneeling Arm Drill~Kneeling_Arm_Drill~2|Landmine Linear Jammer~Landmine_Linear_Jammer~2|Lateral Raise - With Bands~Lateral_Raise_-_With_Bands~2|Leverage Shoulder Press~Leverage_Shoulder_Press~2|Leverage Shrug~Leverage_Shrug~2|Log Lift~Log_Lift~2|Low Pulley Row To Neck~Low_Pulley_Row_To_Neck~2|Lying Face Down Plate Neck Resistance~Lying_Face_Down_Plate_Neck_Resistance~2|Lying Face Up Plate Neck Resistance~Lying_Face_Up_Plate_Neck_Resistance~2|Lying One-Arm Lateral Raise~Lying_One-Arm_Lateral_Raise~2|Lying Rear Delt Raise~Lying_Rear_Delt_Raise~2|Machine Shoulder (Military) Press~Machine_Shoulder_Military_Press~2|Medicine Ball Scoop Throw~Medicine_Ball_Scoop_Throw~2|One-Arm Incline Lateral Raise~One-Arm_Incline_Lateral_Raise~2|One-Arm Kettlebell Clean and Jerk~One-Arm_Kettlebell_Clean_and_Jerk~2|One-Arm Kettlebell Jerk~One-Arm_Kettlebell_Jerk~2|One-Arm Kettlebell Military Press To The Side~One-Arm_Kettlebell_Military_Press_To_The_Side~2|One-Arm Kettlebell Para Press~One-Arm_Kettlebell_Para_Press~2|One-Arm Kettlebell Push Press~One-Arm_Kettlebell_Push_Press~2|One-Arm Kettlebell Snatch~One-Arm_Kettlebell_Snatch~2|One-Arm Kettlebell Split Jerk~One-Arm_Kettlebell_Split_Jerk~2|One-Arm Kettlebell Split Snatch~One-Arm_Kettlebell_Split_Snatch~2|One-Arm Side Laterals~One-Arm_Side_Laterals~2|Power Partials~Power_Partials~2|Push Press~Push_Press~2|Push Press - Behind the Neck~Push_Press_-_Behind_the_Neck~2|Rack Delivery~Rack_Delivery~2|Return Push from Stance~Return_Push_from_Stance~2|Reverse Flyes~Reverse_Flyes~2|Reverse Flyes With External Rotation~Reverse_Flyes_With_External_Rotation~2|Reverse Machine Flyes~Reverse_Machine_Flyes~2|Scapular Pull-Up~Scapular_Pull-Up~2|Seated Barbell Military Press~Seated_Barbell_Military_Press~2|Seated Bent-Over Rear Delt Raise~Seated_Bent-Over_Rear_Delt_Raise~2|Seated Cable Shoulder Press~Seated_Cable_Shoulder_Press~2|Seated Dumbbell Press~Seated_Dumbbell_Press~2|Seated Head Harness Neck Resistance~Seated_Head_Harness_Neck_Resistance~2|Seated Side Lateral Raise~Seated_Side_Lateral_Raise~2|See-Saw Press (Alternating Side Press)~See-Saw_Press_Alternating_Side_Press~2|Shoulder Press - With Bands~Shoulder_Press_-_With_Bands~2|Side Lateral Raise~Side_Lateral_Raise~2|Side Laterals to Front Raise~Side_Laterals_to_Front_Raise~2|Single Dumbbell Raise~Single_Dumbbell_Raise~2|Single-Arm Linear Jammer~Single-Arm_Linear_Jammer~2|Sled Overhead Backward Walk~Sled_Overhead_Backward_Walk~2|Sled Reverse Flye~Sled_Reverse_Flye~2|Smith Incline Shoulder Raise~Smith_Incline_Shoulder_Raise~2|Smith Machine Behind the Back Shrug~Smith_Machine_Behind_the_Back_Shrug~2|Smith Machine One-Arm Upright Row~Smith_Machine_One-Arm_Upright_Row~2|Smith Machine Overhead Shoulder Press~Smith_Machine_Overhead_Shoulder_Press~2|Smith Machine Upright Row~Smith_Machine_Upright_Row~2|Snatch Shrug~Snatch_Shrug~2|Standing Alternating Dumbbell Press~Standing_Alternating_Dumbbell_Press~2|Standing Barbell Press Behind Neck~Standing_Barbell_Press_Behind_Neck~2|Standing Bradford Press~Standing_Bradford_Press~2|Standing Dumbbell Press~Standing_Dumbbell_Press~2|Standing Dumbbell Straight-Arm Front Delt Raise Above Head~Standing_Dumbbell_Straight-Arm_Front_Delt_Raise_Above_Head~2|Standing Dumbbell Upright Row~Standing_Dumbbell_Upright_Row~2|Standing Front Barbell Raise Over Head~Standing_Front_Barbell_Raise_Over_Head~2|Standing Low-Pulley Deltoid Raise~Standing_Low-Pulley_Deltoid_Raise~2|Standing Military Press~Standing_Military_Press~2|Standing Palm-In One-Arm Dumbbell Press~Standing_Palm-In_One-Arm_Dumbbell_Press~2|Standing Palms-In Dumbbell Press~Standing_Palms-In_Dumbbell_Press~2|Standing Two-Arm Overhead Throw~Standing_Two-Arm_Overhead_Throw~2|Straight Raises on Incline Bench~Straight_Raises_on_Incline_Bench~2|Two-Arm Kettlebell Clean~Two-Arm_Kettlebell_Clean~2|Two-Arm Kettlebell Jerk~Two-Arm_Kettlebell_Jerk~2|Two-Arm Kettlebell Military Press~Two-Arm_Kettlebell_Military_Press~2|Upright Barbell Row~Upright_Barbell_Row~2|Upright Cable Row~Upright_Cable_Row~2|Upright Row - With Bands~Upright_Row_-_With_Bands~2|Alternate Hammer Curl~Alternate_Hammer_Curl~3|Alternate Incline Dumbbell Curl~Alternate_Incline_Dumbbell_Curl~3|Band Skull Crusher~Band_Skull_Crusher~3|Barbell Curl~Barbell_Curl~3|Barbell Curls Lying Against An Incline~Barbell_Curls_Lying_Against_An_Incline~3|Bench Dips~Bench_Dips~3|Bench Press - Powerlifting~Bench_Press_-_Powerlifting~3|Bench Press with Chains~Bench_Press_with_Chains~3|Board Press~Board_Press~3|Body Tricep Press~Body_Tricep_Press~3|Body-Up~Body-Up~3|Bottoms-Up Clean From The Hang Position~Bottoms-Up_Clean_From_The_Hang_Position~3|Cable Hammer Curls - Rope Attachment~Cable_Hammer_Curls_-_Rope_Attachment~3|Cable Incline Triceps Extension~Cable_Incline_Triceps_Extension~3|Cable Lying Triceps Extension~Cable_Lying_Triceps_Extension~3|Cable One Arm Tricep Extension~Cable_One_Arm_Tricep_Extension~3|Cable Preacher Curl~Cable_Preacher_Curl~3|Cable Rope Overhead Triceps Extension~Cable_Rope_Overhead_Triceps_Extension~3|Cable Wrist Curl~Cable_Wrist_Curl~3|Chain Handle Extension~Chain_Handle_Extension~3|Close-Grip Barbell Bench Press~Close-Grip_Barbell_Bench_Press~3|Close-Grip Dumbbell Press~Close-Grip_Dumbbell_Press~3|Close-Grip EZ Bar Curl~Close-Grip_EZ_Bar_Curl~3|Close-Grip EZ-Bar Curl with Band~Close-Grip_EZ-Bar_Curl_with_Band~3|Close-Grip EZ-Bar Press~Close-Grip_EZ-Bar_Press~3|Close-Grip Push-Up off of a Dumbbell~Close-Grip_Push-Up_off_of_a_Dumbbell~3|Close-Grip Standing Barbell Curl~Close-Grip_Standing_Barbell_Curl~3|Concentration Curls~Concentration_Curls~3|Cross Body Hammer Curl~Cross_Body_Hammer_Curl~3|Decline Close-Grip Bench To Skull Crusher~Decline_Close-Grip_Bench_To_Skull_Crusher~3|Decline Dumbbell Triceps Extension~Decline_Dumbbell_Triceps_Extension~3|Decline EZ Bar Triceps Extension~Decline_EZ_Bar_Triceps_Extension~3|Dip Machine~Dip_Machine~3|Dips - Triceps Version~Dips_-_Triceps_Version~3|Drag Curl~Drag_Curl~3|Dumbbell Alternate Bicep Curl~Dumbbell_Alternate_Bicep_Curl~3|Dumbbell Bicep Curl~Dumbbell_Bicep_Curl~3|Dumbbell Floor Press~Dumbbell_Floor_Press~3|Dumbbell Lying Pronation~Dumbbell_Lying_Pronation~3|Dumbbell Lying Supination~Dumbbell_Lying_Supination~3|Dumbbell One-Arm Triceps Extension~Dumbbell_One-Arm_Triceps_Extension~3|Dumbbell Prone Incline Curl~Dumbbell_Prone_Incline_Curl~3|Dumbbell Tricep Extension -Pronated Grip~Dumbbell_Tricep_Extension_-Pronated_Grip~3|EZ-Bar Curl~EZ-Bar_Curl~3|EZ-Bar Skullcrusher~EZ-Bar_Skullcrusher~3|Farmer\'s Walk~Farmers_Walk~3|Finger Curls~Finger_Curls~3|Flexor Incline Dumbbell Curls~Flexor_Incline_Dumbbell_Curls~3|Floor Press~Floor_Press~3|Floor Press with Chains~Floor_Press_with_Chains~3|Hammer Curls~Hammer_Curls~3|High Cable Curls~High_Cable_Curls~3|Incline Barbell Triceps Extension~Incline_Barbell_Triceps_Extension~3|Incline Dumbbell Curl~Incline_Dumbbell_Curl~3|Incline Hammer Curls~Incline_Hammer_Curls~3|Incline Inner Biceps Curl~Incline_Inner_Biceps_Curl~3|Incline Push-Up Close-Grip~Incline_Push-Up_Close-Grip~3|JM Press~JM_Press~3|Kneeling Cable Triceps Extension~Kneeling_Cable_Triceps_Extension~3|Low Cable Triceps Extension~Low_Cable_Triceps_Extension~3|Lying Cable Curl~Lying_Cable_Curl~3|Lying Close-Grip Bar Curl On High Pulley~Lying_Close-Grip_Bar_Curl_On_High_Pulley~3|Lying Close-Grip Barbell Triceps Extension Behind The Head~Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head~3|Lying Close-Grip Barbell Triceps Press To Chin~Lying_Close-Grip_Barbell_Triceps_Press_To_Chin~3|Lying Dumbbell Tricep Extension~Lying_Dumbbell_Tricep_Extension~3|Lying High Bench Barbell Curl~Lying_High_Bench_Barbell_Curl~3|Lying Supine Dumbbell Curl~Lying_Supine_Dumbbell_Curl~3|Lying Triceps Press~Lying_Triceps_Press~3|Machine Bicep Curl~Machine_Bicep_Curl~3|Machine Preacher Curls~Machine_Preacher_Curls~3|Machine Triceps Extension~Machine_Triceps_Extension~3|One Arm Dumbbell Preacher Curl~One_Arm_Dumbbell_Preacher_Curl~3|One Arm Floor Press~One_Arm_Floor_Press~3|One Arm Pronated Dumbbell Triceps Extension~One_Arm_Pronated_Dumbbell_Triceps_Extension~3|One Arm Supinated Dumbbell Triceps Extension~One_Arm_Supinated_Dumbbell_Triceps_Extension~3|Overhead Cable Curl~Overhead_Cable_Curl~3|Palms-Down Dumbbell Wrist Curl Over A Bench~Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench~3|Palms-Down Wrist Curl Over A Bench~Palms-Down_Wrist_Curl_Over_A_Bench~3|Palms-Up Barbell Wrist Curl Over A Bench~Palms-Up_Barbell_Wrist_Curl_Over_A_Bench~3|Palms-Up Dumbbell Wrist Curl Over A Bench~Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench~3|Parallel Bar Dip~Parallel_Bar_Dip~3|Pin Presses~Pin_Presses~3|Plate Pinch~Plate_Pinch~3|Preacher Curl~Preacher_Curl~3|Preacher Hammer Dumbbell Curl~Preacher_Hammer_Dumbbell_Curl~3|Push-Ups - Close Triceps Position~Push-Ups_-_Close_Triceps_Position~3|Reverse Band Bench Press~Reverse_Band_Bench_Press~3|Reverse Barbell Curl~Reverse_Barbell_Curl~3|Reverse Barbell Preacher Curls~Reverse_Barbell_Preacher_Curls~3|Reverse Cable Curl~Reverse_Cable_Curl~3|Reverse Grip Triceps Pushdown~Reverse_Grip_Triceps_Pushdown~3|Reverse Plate Curls~Reverse_Plate_Curls~3|Reverse Triceps Bench Press~Reverse_Triceps_Bench_Press~3|Rickshaw Carry~Rickshaw_Carry~3|Ring Dips~Ring_Dips~3|Seated Bent-Over One-Arm Dumbbell Triceps Extension~Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension~3|Seated Bent-Over Two-Arm Dumbbell Triceps Extension~Seated_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension~3|Seated Close-Grip Concentration Barbell Curl~Seated_Close-Grip_Concentration_Barbell_Curl~3|Seated Dumbbell Curl~Seated_Dumbbell_Curl~3|Seated Dumbbell Inner Biceps Curl~Seated_Dumbbell_Inner_Biceps_Curl~3|Seated Dumbbell Palms-Down Wrist Curl~Seated_Dumbbell_Palms-Down_Wrist_Curl~3|Seated Dumbbell Palms-Up Wrist Curl~Seated_Dumbbell_Palms-Up_Wrist_Curl~3|Seated One-Arm Dumbbell Palms-Down Wrist Curl~Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl~3|Seated One-Arm Dumbbell Palms-Up Wrist Curl~Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl~3|Seated Palm-Up Barbell Wrist Curl~Seated_Palm-Up_Barbell_Wrist_Curl~3|Seated Palms-Down Barbell Wrist Curl~Seated_Palms-Down_Barbell_Wrist_Curl~3|Seated Triceps Press~Seated_Triceps_Press~3|Seated Two-Arm Palms-Up Low-Pulley Wrist Curl~Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl~3|Sled Overhead Triceps Extension~Sled_Overhead_Triceps_Extension~3|Smith Machine Close-Grip Bench Press~Smith_Machine_Close-Grip_Bench_Press~3|Speed Band Overhead Triceps~Speed_Band_Overhead_Triceps~3|Spider Curl~Spider_Curl~3|Standing Bent-Over One-Arm Dumbbell Triceps Extension~Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension~3|Standing Bent-Over Two-Arm Dumbbell Triceps Extension~Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension~3|Standing Biceps Cable Curl~Standing_Biceps_Cable_Curl~3|Standing Concentration Curl~Standing_Concentration_Curl~3|Standing Dumbbell Reverse Curl~Standing_Dumbbell_Reverse_Curl~3|Standing Dumbbell Triceps Extension~Standing_Dumbbell_Triceps_Extension~3|Standing Inner-Biceps Curl~Standing_Inner-Biceps_Curl~3|Standing Low-Pulley One-Arm Triceps Extension~Standing_Low-Pulley_One-Arm_Triceps_Extension~3|Standing Olympic Plate Hand Squeeze~Standing_Olympic_Plate_Hand_Squeeze~3|Standing One-Arm Cable Curl~Standing_One-Arm_Cable_Curl~3|Standing One-Arm Dumbbell Curl Over Incline Bench~Standing_One-Arm_Dumbbell_Curl_Over_Incline_Bench~3|Standing One-Arm Dumbbell Triceps Extension~Standing_One-Arm_Dumbbell_Triceps_Extension~3|Standing Overhead Barbell Triceps Extension~Standing_Overhead_Barbell_Triceps_Extension~3|Standing Palms-Up Barbell Behind The Back Wrist Curl~Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl~3|Standing Towel Triceps Extension~Standing_Towel_Triceps_Extension~3|Supine Chest Throw~Supine_Chest_Throw~3|Tate Press~Tate_Press~3|Tricep Dumbbell Kickback~Tricep_Dumbbell_Kickback~3|Triceps Overhead Extension with Rope~Triceps_Overhead_Extension_with_Rope~3|Triceps Pushdown~Triceps_Pushdown~3|Triceps Pushdown - Rope Attachment~Triceps_Pushdown_-_Rope_Attachment~3|Triceps Pushdown - V-Bar Attachment~Triceps_Pushdown_-_V-Bar_Attachment~3|Two-Arm Dumbbell Preacher Curl~Two-Arm_Dumbbell_Preacher_Curl~3|Weighted Bench Dip~Weighted_Bench_Dip~3|Wide-Grip Standing Barbell Curl~Wide-Grip_Standing_Barbell_Curl~3|Wrist Roller~Wrist_Roller~3|Wrist Rotations with Straight Bar~Wrist_Rotations_with_Straight_Bar~3|Zottman Curl~Zottman_Curl~3|Zottman Preacher Curl~Zottman_Preacher_Curl~3|Alternate Leg Diagonal Bound~Alternate_Leg_Diagonal_Bound~4|Alternating Hang Clean~Alternating_Hang_Clean~4|Backward Drag~Backward_Drag~4|Balance Board~Balance_Board~4|Ball Leg Curl~Ball_Leg_Curl~4|Band Good Morning~Band_Good_Morning~4|Band Good Morning (Pull Through)~Band_Good_Morning_Pull_Through~4|Band Hip Adductions~Band_Hip_Adductions~4|Barbell Full Squat~Barbell_Full_Squat~4|Barbell Glute Bridge~Barbell_Glute_Bridge~4|Barbell Hack Squat~Barbell_Hack_Squat~4|Barbell Hip Thrust~Barbell_Hip_Thrust~4|Barbell Lunge~Barbell_Lunge~4|Barbell Seated Calf Raise~Barbell_Seated_Calf_Raise~4|Barbell Side Split Squat~Barbell_Side_Split_Squat~4|Barbell Squat~Barbell_Squat~4|Barbell Squat To A Bench~Barbell_Squat_To_A_Bench~4|Barbell Step Ups~Barbell_Step_Ups~4|Barbell Walking Lunge~Barbell_Walking_Lunge~4|Bear Crawl Sled Drags~Bear_Crawl_Sled_Drags~4|Bench Jump~Bench_Jump~4|Bench Sprint~Bench_Sprint~4|Bodyweight Squat~Bodyweight_Squat~4|Bodyweight Walking Lunge~Bodyweight_Walking_Lunge~4|Box Jump (Multiple Response)~Box_Jump_Multiple_Response~4|Box Skip~Box_Skip~4|Box Squat~Box_Squat~4|Box Squat with Bands~Box_Squat_with_Bands~4|Box Squat with Chains~Box_Squat_with_Chains~4|Butt Lift (Bridge)~Butt_Lift_Bridge~4|Cable Deadlifts~Cable_Deadlifts~4|Cable Hip Adduction~Cable_Hip_Adduction~4|Calf Press~Calf_Press~4|Calf Press On The Leg Press Machine~Calf_Press_On_The_Leg_Press_Machine~4|Calf Raise On A Dumbbell~Calf_Raise_On_A_Dumbbell~4|Calf Raises - With Bands~Calf_Raises_-_With_Bands~4|Car Deadlift~Car_Deadlift~4|Carioca Quick Step~Carioca_Quick_Step~4|Chair Squat~Chair_Squat~4|Clean~Clean~4|Clean Deadlift~Clean_Deadlift~4|Clean from Blocks~Clean_from_Blocks~4|Clean Pull~Clean_Pull~4|Conan\'s Wheel~Conans_Wheel~4|Depth Jump Leap~Depth_Jump_Leap~4|Donkey Calf Raises~Donkey_Calf_Raises~4|Double Kettlebell Alternating Hang Clean~Double_Kettlebell_Alternating_Hang_Clean~4|Double Leg Butt Kick~Double_Leg_Butt_Kick~4|Downward Facing Balance~Downward_Facing_Balance~4|Dumbbell Clean~Dumbbell_Clean~4|Dumbbell Lunges~Dumbbell_Lunges~4|Dumbbell Rear Lunge~Dumbbell_Rear_Lunge~4|Dumbbell Seated Box Jump~Dumbbell_Seated_Box_Jump~4|Dumbbell Seated One-Leg Calf Raise~Dumbbell_Seated_One-Leg_Calf_Raise~4|Dumbbell Squat~Dumbbell_Squat~4|Dumbbell Squat To A Bench~Dumbbell_Squat_To_A_Bench~4|Dumbbell Step Ups~Dumbbell_Step_Ups~4|Elevated Back Lunge~Elevated_Back_Lunge~4|Fast Skipping~Fast_Skipping~4|Floor Glute-Ham Raise~Floor_Glute-Ham_Raise~4|Flutter Kicks~Flutter_Kicks~4|Frankenstein Squat~Frankenstein_Squat~4|Freehand Jump Squat~Freehand_Jump_Squat~4|Front Barbell Squat~Front_Barbell_Squat~4|Front Barbell Squat To A Bench~Front_Barbell_Squat_To_A_Bench~4|Front Box Jump~Front_Box_Jump~4|Front Cone Hops (or hurdle hops)~Front_Cone_Hops_or_hurdle_hops~4|Front Squat (Clean Grip)~Front_Squat_Clean_Grip~4|Front Squats With Two Kettlebells~Front_Squats_With_Two_Kettlebells~4|Glute Ham Raise~Glute_Ham_Raise~4|Glute Kickback~Glute_Kickback~4|Goblet Squat~Goblet_Squat~4|Good Morning~Good_Morning~4|Good Morning off Pins~Good_Morning_off_Pins~4|Hack Squat~Hack_Squat~4|Hang Clean~Hang_Clean~4|Hang Clean - Below the Knees~Hang_Clean_-_Below_the_Knees~4|Hang Snatch~Hang_Snatch~4|Hang Snatch - Below Knees~Hang_Snatch_-_Below_Knees~4|Hanging Bar Good Morning~Hanging_Bar_Good_Morning~4|Heaving Snatch Balance~Heaving_Snatch_Balance~4|Hip Extension with Bands~Hip_Extension_with_Bands~4|Hip Flexion with Band~Hip_Flexion_with_Band~4|Hip Lift with Band~Hip_Lift_with_Band~4|Hurdle Hops~Hurdle_Hops~4|Jefferson Squats~Jefferson_Squats~4|Jerk Dip Squat~Jerk_Dip_Squat~4|Kettlebell Dead Clean~Kettlebell_Dead_Clean~4|Kettlebell Hang Clean~Kettlebell_Hang_Clean~4|Kettlebell One-Legged Deadlift~Kettlebell_One-Legged_Deadlift~4|Kettlebell Pistol Squat~Kettlebell_Pistol_Squat~4|Knee Tuck Jump~Knee_Tuck_Jump~4|Kneeling Jump Squat~Kneeling_Jump_Squat~4|Kneeling Squat~Kneeling_Squat~4|Lateral Bound~Lateral_Bound~4|Lateral Box Jump~Lateral_Box_Jump~4|Lateral Cone Hops~Lateral_Cone_Hops~4|Leg Extensions~Leg_Extensions~4|Leg Lift~Leg_Lift~4|Leg Press~Leg_Press~4|Leverage Deadlift~Leverage_Deadlift~4|Linear 3-Part Start Technique~Linear_3-Part_Start_Technique~4|Linear Acceleration Wall Drill~Linear_Acceleration_Wall_Drill~4|Linear Depth Jump~Linear_Depth_Jump~4|Lunge Pass Through~Lunge_Pass_Through~4|Lunge Sprint~Lunge_Sprint~4|Lying Leg Curls~Lying_Leg_Curls~4|Lying Machine Squat~Lying_Machine_Squat~4|Monster Walk~Monster_Walk~4|Mountain Climbers~Mountain_Climbers~4|Moving Claw Series~Moving_Claw_Series~4|Muscle Snatch~Muscle_Snatch~4|Narrow Stance Hack Squats~Narrow_Stance_Hack_Squats~4|Narrow Stance Leg Press~Narrow_Stance_Leg_Press~4|Narrow Stance Squats~Narrow_Stance_Squats~4|Natural Glute Ham Raise~Natural_Glute_Ham_Raise~4|Olympic Squat~Olympic_Squat~4|One Leg Barbell Squat~One_Leg_Barbell_Squat~4|One-Arm Kettlebell Clean~One-Arm_Kettlebell_Clean~4|One-Arm Kettlebell Swings~One-Arm_Kettlebell_Swings~4|One-Arm Open Palm Kettlebell Clean~One-Arm_Open_Palm_Kettlebell_Clean~4|One-Arm Overhead Kettlebell Squats~One-Arm_Overhead_Kettlebell_Squats~4|One-Arm Side Deadlift~One-Arm_Side_Deadlift~4|One-Legged Cable Kickback~One-Legged_Cable_Kickback~4|Open Palm Kettlebell Clean~Open_Palm_Kettlebell_Clean~4|Overhead Squat~Overhead_Squat~4|Physioball Hip Bridge~Physioball_Hip_Bridge~4|Platform Hamstring Slides~Platform_Hamstring_Slides~4|Plie Dumbbell Squat~Plie_Dumbbell_Squat~4|Power Clean~Power_Clean~4|Power Clean from Blocks~Power_Clean_from_Blocks~4|Power Jerk~Power_Jerk~4|Power Snatch~Power_Snatch~4|Power Snatch from Blocks~Power_Snatch_from_Blocks~4|Power Stairs~Power_Stairs~4|Prone Manual Hamstring~Prone_Manual_Hamstring~4|Pull Through~Pull_Through~4|Quick Leap~Quick_Leap~4|Reverse Band Box Squat~Reverse_Band_Box_Squat~4|Reverse Band Power Squat~Reverse_Band_Power_Squat~4|Reverse Band Sumo Deadlift~Reverse_Band_Sumo_Deadlift~4|Reverse Hyperextension~Reverse_Hyperextension~4|Rickshaw Deadlift~Rickshaw_Deadlift~4|Rocket Jump~Rocket_Jump~4|Rocking Standing Calf Raise~Rocking_Standing_Calf_Raise~4|Romanian Deadlift~Romanian_Deadlift~4|Romanian Deadlift from Deficit~Romanian_Deadlift_from_Deficit~4|Sandbag Load~Sandbag_Load~4|Scissors Jump~Scissors_Jump~4|Seated Band Hamstring Curl~Seated_Band_Hamstring_Curl~4|Seated Calf Raise~Seated_Calf_Raise~4|Seated Leg Curl~Seated_Leg_Curl~4|Side Hop-Sprint~Side_Hop-Sprint~4|Side Standing Long Jump~Side_Standing_Long_Jump~4|Side to Side Box Shuffle~Side_to_Side_Box_Shuffle~4|Single Leg Butt Kick~Single_Leg_Butt_Kick~4|Single Leg Glute Bridge~Single_Leg_Glute_Bridge~4|Single Leg Push-off~Single_Leg_Push-off~4|Single-Cone Sprint Drill~Single-Cone_Sprint_Drill~4|Single-Leg High Box Squat~Single-Leg_High_Box_Squat~4|Single-Leg Hop Progression~Single-Leg_Hop_Progression~4|Single-Leg Lateral Hop~Single-Leg_Lateral_Hop~4|Single-Leg Leg Extension~Single-Leg_Leg_Extension~4|Single-Leg Stride Jump~Single-Leg_Stride_Jump~4|Sled Drag - Harness~Sled_Drag_-_Harness~4|Sled Push~Sled_Push~4|Smith Machine Calf Raise~Smith_Machine_Calf_Raise~4|Smith Machine Hang Power Clean~Smith_Machine_Hang_Power_Clean~4|Smith Machine Leg Press~Smith_Machine_Leg_Press~4|Smith Machine Pistol Squat~Smith_Machine_Pistol_Squat~4|Smith Machine Reverse Calf Raises~Smith_Machine_Reverse_Calf_Raises~4|Smith Machine Squat~Smith_Machine_Squat~4|Smith Machine Stiff-Legged Deadlift~Smith_Machine_Stiff-Legged_Deadlift~4|Smith Single-Leg Split Squat~Smith_Single-Leg_Split_Squat~4|Snatch~Snatch~4|Snatch Balance~Snatch_Balance~4|Snatch Deadlift~Snatch_Deadlift~4|Snatch from Blocks~Snatch_from_Blocks~4|Snatch Pull~Snatch_Pull~4|Speed Box Squat~Speed_Box_Squat~4|Speed Squats~Speed_Squats~4|Split Clean~Split_Clean~4|Split Jerk~Split_Jerk~4|Split Jump~Split_Jump~4|Split Snatch~Split_Snatch~4|Split Squat with Dumbbells~Split_Squat_with_Dumbbells~4|Squat Jerk~Squat_Jerk~4|Squat with Bands~Squat_with_Bands~4|Squat with Chains~Squat_with_Chains~4|Squat with Plate Movers~Squat_with_Plate_Movers~4|Squats - With Bands~Squats_-_With_Bands~4|Standing Barbell Calf Raise~Standing_Barbell_Calf_Raise~4|Standing Calf Raises~Standing_Calf_Raises~4|Standing Dumbbell Calf Raise~Standing_Dumbbell_Calf_Raise~4|Standing Leg Curl~Standing_Leg_Curl~4|Standing Long Jump~Standing_Long_Jump~4|Star Jump~Star_Jump~4|Step-up with Knee Raise~Step-up_with_Knee_Raise~4|Stiff-Legged Barbell Deadlift~Stiff-Legged_Barbell_Deadlift~4|Stiff-Legged Dumbbell Deadlift~Stiff-Legged_Dumbbell_Deadlift~4|Stride Jump Crossover~Stride_Jump_Crossover~4|Sumo Deadlift~Sumo_Deadlift~4|Sumo Deadlift with Bands~Sumo_Deadlift_with_Bands~4|Sumo Deadlift with Chains~Sumo_Deadlift_with_Chains~4|Suspended Split Squat~Suspended_Split_Squat~4|Thigh Abductor~Thigh_Abductor~4|Thigh Adductor~Thigh_Adductor~4|Tire Flip~Tire_Flip~4|Trap Bar Deadlift~Trap_Bar_Deadlift~4|Vertical Swing~Vertical_Swing~4|Weighted Jump Squat~Weighted_Jump_Squat~4|Weighted Sissy Squat~Weighted_Sissy_Squat~4|Weighted Squat~Weighted_Squat~4|Wide Stance Barbell Squat~Wide_Stance_Barbell_Squat~4|Wide Stance Stiff Legs~Wide_Stance_Stiff_Legs~4|Yoke Walk~Yoke_Walk~4|Zercher Squats~Zercher_Squats~4|3/4 Sit-Up~3_4_Sit-Up~5|Ab Crunch Machine~Ab_Crunch_Machine~5|Ab Roller~Ab_Roller~5|Advanced Kettlebell Windmill~Advanced_Kettlebell_Windmill~5|Air Bike~Air_Bike~5|Alternate Heel Touchers~Alternate_Heel_Touchers~5|Barbell Ab Rollout~Barbell_Ab_Rollout~5|Barbell Ab Rollout - On Knees~Barbell_Ab_Rollout_-_On_Knees~5|Barbell Rollout from Bench~Barbell_Rollout_from_Bench~5|Barbell Side Bend~Barbell_Side_Bend~5|Bent Press~Bent_Press~5|Bent-Knee Hip Raise~Bent-Knee_Hip_Raise~5|Bosu Ball Cable Crunch With Side Bends~Bosu_Ball_Cable_Crunch_With_Side_Bends~5|Bottoms Up~Bottoms_Up~5|Butt-Ups~Butt-Ups~5|Cable Crunch~Cable_Crunch~5|Cable Judo Flip~Cable_Judo_Flip~5|Cable Reverse Crunch~Cable_Reverse_Crunch~5|Cable Russian Twists~Cable_Russian_Twists~5|Cable Seated Crunch~Cable_Seated_Crunch~5|Cocoons~Cocoons~5|Cross-Body Crunch~Cross-Body_Crunch~5|Crunch - Hands Overhead~Crunch_-_Hands_Overhead~5|Crunch - Legs On Exercise Ball~Crunch_-_Legs_On_Exercise_Ball~5|Crunches~Crunches~5|Dead Bug~Dead_Bug~5|Decline Crunch~Decline_Crunch~5|Decline Oblique Crunch~Decline_Oblique_Crunch~5|Decline Reverse Crunch~Decline_Reverse_Crunch~5|Double Kettlebell Windmill~Double_Kettlebell_Windmill~5|Dumbbell Side Bend~Dumbbell_Side_Bend~5|Elbow to Knee~Elbow_to_Knee~5|Exercise Ball Crunch~Exercise_Ball_Crunch~5|Exercise Ball Pull-In~Exercise_Ball_Pull-In~5|Flat Bench Leg Pull-In~Flat_Bench_Leg_Pull-In~5|Flat Bench Lying Leg Raise~Flat_Bench_Lying_Leg_Raise~5|Frog Sit-Ups~Frog_Sit-Ups~5|Gorilla Chin/Crunch~Gorilla_Chin_Crunch~5|Hanging Leg Raise~Hanging_Leg_Raise~5|Hanging Pike~Hanging_Pike~5|Jackknife Sit-Up~Jackknife_Sit-Up~5|Janda Sit-Up~Janda_Sit-Up~5|Kettlebell Figure 8~Kettlebell_Figure_8~5|Kettlebell Pass Between The Legs~Kettlebell_Pass_Between_The_Legs~5|Kettlebell Windmill~Kettlebell_Windmill~5|Knee/Hip Raise On Parallel Bars~Knee_Hip_Raise_On_Parallel_Bars~5|Kneeling Cable Crunch With Alternating Oblique Twists~Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists~5|Landmine 180\'s~Landmine_180s~5|Leg Pull-In~Leg_Pull-In~5|Medicine Ball Full Twist~Medicine_Ball_Full_Twist~5|Oblique Crunches~Oblique_Crunches~5|Oblique Crunches - On The Floor~Oblique_Crunches_-_On_The_Floor~5|One-Arm High-Pulley Cable Side Bends~One-Arm_High-Pulley_Cable_Side_Bends~5|One-Arm Medicine Ball Slam~One-Arm_Medicine_Ball_Slam~5|Otis-Up~Otis-Up~5|Pallof Press~Pallof_Press~5|Pallof Press With Rotation~Pallof_Press_With_Rotation~5|Plank~Plank~5|Plate Twist~Plate_Twist~5|Press Sit-Up~Press_Sit-Up~5|Reverse Crunch~Reverse_Crunch~5|Rope Crunch~Rope_Crunch~5|Russian Twist~Russian_Twist~5|Seated Barbell Twist~Seated_Barbell_Twist~5|Seated Flat Bench Leg Pull-In~Seated_Flat_Bench_Leg_Pull-In~5|Seated Leg Tucks~Seated_Leg_Tucks~5|Side Bridge~Side_Bridge~5|Side Jackknife~Side_Jackknife~5|Sit-Up~Sit-Up~5|Sledgehammer Swings~Sledgehammer_Swings~5|Smith Machine Hip Raise~Smith_Machine_Hip_Raise~5|Spell Caster~Spell_Caster~5|Spider Crawl~Spider_Crawl~5|Standing Cable Lift~Standing_Cable_Lift~5|Standing Cable Wood Chop~Standing_Cable_Wood_Chop~5|Standing Rope Crunch~Standing_Rope_Crunch~5|Supine One-Arm Overhead Throw~Supine_One-Arm_Overhead_Throw~5|Supine Two-Arm Overhead Throw~Supine_Two-Arm_Overhead_Throw~5|Suspended Fallout~Suspended_Fallout~5|Suspended Reverse Crunch~Suspended_Reverse_Crunch~5|Tuck Crunch~Tuck_Crunch~5|Weighted Ball Side Bend~Weighted_Ball_Side_Bend~5|Weighted Crunches~Weighted_Crunches~5|Weighted Sit-Ups - With Bands~Weighted_Sit-Ups_-_With_Bands~5|Wind Sprints~Wind_Sprints~5|Bicycling~Bicycling~6|Bicycling, Stationary~Bicycling_Stationary~6|Elliptical Trainer~Elliptical_Trainer~6|Jogging, Treadmill~Jogging_Treadmill~6|Prowler Sprint~Prowler_Sprint~6|Recumbent Bike~Recumbent_Bike~6|Rope Jumping~Rope_Jumping~6|Rowing, Stationary~Rowing_Stationary~6|Running, Treadmill~Running_Treadmill~6|Skating~Skating~6|Stairmaster~Stairmaster~6|Step Mill~Step_Mill~6|Trail Running/Walking~Trail_Running_Walking~6|Walking, Treadmill~Walking_Treadmill~6'.split('|').map(function(r){var p=r.split('~');return {n:p[0],id:p[1],g:GROUPS[+p[2]]}});
+  var PICS=LIB.map(function(x){return x.id});
+  var DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function X(n,m,img,k,sets){var s=sets||[];while(s.length<k)s.push(['','']);return {n:n,m:m,img:img,sets:s}}
+  var DEFP=[
+    {id:'p1',name:'Chest + Back + Abs',days:[1,4],ex:[
+      X('Bench Press (Barbell)','Chest','Barbell_Bench_Press_-_Medium_Grip',3,[[10,12],[20,10],[30,3]]),
+      X('Lat Pulldown (Cable)','Back','Wide-Grip_Lat_Pulldown',3,[[66,15],[73,15],[79,8]]),
+      X('Incline Bench Press (Dumbbell)','Chest','Incline_Dumbbell_Press',3),
+      X('Bent Over One Arm Row (Dumbbell)','Back','One-Arm_Dumbbell_Row',3),
+      X('Chest Fly','Chest','Butterfly',3),
+      X('Seated Row (Cable)','Back','Seated_Cable_Rows',3),
+      X('Cable Crossover','Chest','Cable_Crossover',3),
+      X('Straight Arm Cable Pulldown','Back','Straight-Arm_Pulldown',2),
+      X('Plank','Core','Plank',1),
+      X('Crunch','Core','Crunches',1),
+      X('Bicycle Crunch','Core','Air_Bike',1)]},
+    {id:'p2',name:'Biceps + Triceps + Core',days:[2,5],ex:[
+      X('Bicep Curl (Cable)','Arms','Standing_Biceps_Cable_Curl',3),
+      X('Triceps Pushdown (Cable - Straight Bar)','Arms','Triceps_Pushdown',3),
+      X('Incline Curl (Dumbbell)','Arms','Incline_Dumbbell_Curl',3),
+      X('Triceps Extension (Cable)','Arms','Cable_Rope_Overhead_Triceps_Extension',3),
+      X('Preacher Curl (Machine)','Arms','Machine_Preacher_Curls',3),
+      X('Triceps Extension (Barbell)','Arms','Standing_Overhead_Barbell_Triceps_Extension',3),
+      X('Hammer Curl (Dumbbell)','Arms','Hammer_Curls',3),
+      X('Triceps Extension (Machine)','Arms','Machine_Triceps_Extension',3),
+      X('Seated Palms Up Wrist Curl (Dumbbell)','Arms','Seated_Dumbbell_Palms-Up_Wrist_Curl',3),
+      X('Cable Crunch','Core','Cable_Crunch',1),
+      X('V Up','Core','Jackknife_Sit-Up',1),
+      X('Russian Twist','Core','Russian_Twist',1)]},
+    {id:'p3',name:'Legs + Shoulders + Core',days:[3,6],ex:[
+      X('Squat (Smith Machine)','Legs','Smith_Machine_Squat',1),
+      X('Calf Press on Leg Press','Legs','Calf_Press_On_The_Leg_Press_Machine',1),
+      X('Leg Extension (Machine)','Legs','Leg_Extensions',1),
+      X('Lying Leg Curl (Machine)','Legs','Lying_Leg_Curls',1),
+      X('Standing Calf Raise (Machine)','Legs','Standing_Calf_Raises',1),
+      X('Hip Abductor (Machine)','Legs','Thigh_Abductor',1),
+      X('Seated Leg Curl (Machine)','Legs','Seated_Leg_Curl',1),
+      X('Shoulder Press (Machine)','Shoulders','Machine_Shoulder_Military_Press',3),
+      X('Lateral Raise (Dumbbell)','Shoulders','Side_Lateral_Raise',3),
+      X('Reverse Fly (Machine)','Shoulders','Reverse_Machine_Flyes',3),
+      X('Face Pull (Cable)','Shoulders','Face_Pull',3),
+      X('Shrug (Dumbbell)','Shoulders','Dumbbell_Shrug',3),
+      X('Lateral Raise (Cable)','Shoulders','Cable_Seated_Lateral_Raise',1),
+      X('Flat Leg Raise','Core','Flat_Bench_Lying_Leg_Raise',1)]}
+  ];
+  var plans=ld('gymplans',null);
+  if(!Array.isArray(plans)||!plans.length){plans=JSON.parse(JSON.stringify(DEFP));sv('gymplans',plans)}
+  var wlog=ld('gymwlog',{}),wEdit=false,wPid=null,picFor=-1;
+  function savePlans(){sv('gymplans',plans)}
+  function saveW(){Object.keys(wlog).forEach(function(k){var s=wlog[k];if(!s.ex.some(function(e){return e.sets.some(function(x){return x.d})})&&!s.keep)delete wlog[k]});sv('gymwlog',wlog)}
+  function plan(){return plans.filter(function(p){return p.id===wPid})[0]}
+  function wKey(){return iso(new Date())+'|'+wPid}
+  function prevSets(name,before){
+    var ks=Object.keys(wlog).filter(function(k){return k.slice(0,10)<before}).sort().reverse();
+    for(var i=0;i<ks.length;i++){var e=wlog[ks[i]].ex.filter(function(x){return x.n===name})[0];
+      if(e){var dn=e.sets.filter(function(x){return x.d});if(dn.length)return {d:ks[i].slice(0,10),s:dn.map(function(x){return [x.w,x.r]})}}}
+    return null;
+  }
+  function freshEx(e,td){
+    var pv=prevSets(e.n,td),src=pv?pv.s:e.sets,out=[];
+    for(var i=0;i<e.sets.length;i++){var v=src[i]||src[src.length-1]||['',''];out.push({w:v[0],r:v[1],d:false})}
+    return {n:e.n,sets:out};
+  }
+  function session(create){
+    var k=wKey(),s=wlog[k],p=plan();if(!p)return null;
+    if(!s){s={p:p.id,name:p.name,ex:[]};if(create)wlog[k]=s}
+    var td=k.slice(0,10),old={};s.ex.forEach(function(e){old[e.n]=e});
+    s.name=p.name;s.ex=p.ex.map(function(e){return old[e.n]||freshEx(e,td)});
+    return s;
+  }
+  function pickToday(){var wd=new Date().getDay();var p=plans.filter(function(p){return (p.days||[]).indexOf(wd)>=0})[0];wPid=p?p.id:null}
+  function picUrl(id,n){return IMG+encodeURIComponent(id).replace(/%2F/g,'/')+'/'+(n||0)+'.jpg'}
+  function thumb(e){
+    return e.img?'<img class="pic" loading="lazy" src="'+picUrl(e.img,0)+'" data-img="'+esc(e.img)+'" data-f="0" data-l="'+esc((e.n||'?').charAt(0).toUpperCase())+'" alt="'+esc(e.n)+'. Tap to see the movement.">':'<span class="ph">'+esc((e.n||'?').charAt(0).toUpperCase())+'</span>';
+  }
+  document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&(t.classList.contains('pic')||t.closest('.pk'))){var sp=document.createElement('span');sp.className='ph';sp.textContent=t.dataset.l||'?';t.replaceWith(sp)}},true);
+  function renderW(){
+    $('wTabs').innerHTML=plans.map(function(p){return '<button type="button" data-p="'+esc(p.id)+'" aria-pressed="'+(p.id===wPid)+'">'+esc(p.name)+'<small>'+(p.days||[]).map(function(d){return DAYN[d]}).join(' · ')+'</small></button>'}).join('');
+    $('wEditBtn').textContent=wEdit?'Done editing':'Edit plan';
+    $('wPlanEdit').hidden=!wEdit;
+    var p=plan();
+    if(!p){$('wHead').innerHTML='<p class="rest-day">Rest day today. Pick a workout above if you are training.</p>';$('wList').innerHTML='';$('wFoot').hidden=true;return}
+    var s=session(false),td=iso(new Date());
+    var done=0,tot=0;s.ex.forEach(function(e){e.sets.forEach(function(x){tot++;if(x.d)done++})});
+    $('wHead').innerHTML='<div class="wh"><b>'+esc(p.name)+'</b><span>'+done+' of '+tot+' sets done</span></div><div class="t"><i style="width:'+(tot?done/tot*100:0)+'%;background:#10b981"></i></div>';
+    if(wEdit){
+      $('wpName').value=p.name;
+      $('wpDays').innerHTML=DAYN.map(function(n,i){return '<button type="button" data-d="'+i+'" aria-pressed="'+((p.days||[]).indexOf(i)>=0)+'">'+n+'</button>'}).join('');
+    }
+    $('wList').innerHTML=p.ex.map(function(pe,i){
+      var e=s.ex[i],pv=prevSets(pe.n,td);
+      var h='<div class="ex" data-x="'+i+'"><div class="exh">'+thumb(pe,i)+'<div><b>'+esc(pe.n)+'</b><small>'+esc(pe.m||'')+(pv?' · Last time '+new Date(pv.d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'')+'</small></div></div>';
+      if(wEdit){
+        h+='<div class="ed"><input class="en" value="'+esc(pe.n)+'" aria-label="Exercise name"><input class="em" value="'+esc(pe.m||'')+'" placeholder="Muscle" aria-label="Muscle group">'+
+          '<div class="eb"><button type="button" class="btn ghost" data-a="up" aria-label="Move up">↑</button><button type="button" class="btn ghost" data-a="dn" aria-label="Move down">↓</button><button type="button" class="btn ghost" data-a="pic">Picture</button><button type="button" class="btn ghost" data-a="del">Remove</button></div>'+
+          '<div class="eb"><span>Sets: <b>'+pe.sets.length+'</b></span><button type="button" class="btn ghost" data-a="s-" aria-label="One set less">−</button><button type="button" class="btn ghost" data-a="s+" aria-label="One set more">+</button></div></div>';
+      }else{
+        h+='<div class="srow sh"><span>Set</span><span>Previous</span><span>kg</span><span>Reps</span><span></span></div>';
+        e.sets.forEach(function(x,j){
+          var pvs=pv&&pv.s[j]?pv.s[j][0]+' kg × '+pv.s[j][1]:(pe.sets[j]&&pe.sets[j][0]!==''?pe.sets[j][0]+' kg × '+pe.sets[j][1]:'–');
+          h+='<div class="srow'+(x.d?' done':'')+'" data-s="'+j+'"><span class="sn">'+(j+1)+'</span><span class="pv">'+esc(pvs)+'</span><input class="kg" type="number" inputmode="decimal" value="'+esc(x.w)+'" aria-label="Set '+(j+1)+' kg"><input class="rp" type="number" inputmode="numeric" value="'+esc(x.r)+'" aria-label="Set '+(j+1)+' reps"><button type="button" class="ok" aria-label="Set '+(j+1)+' done" aria-pressed="'+!!x.d+'">✓</button></div>';
+        });
+        h+='<div class="eb"><button type="button" class="btn ghost" data-a="add">+ Add set</button>'+(e.sets.length>1?'<button type="button" class="btn ghost" data-a="rm">Remove last set</button>':'')+'</div>';
+      }
+      return h+'</div>';
+    }).join('')||'<p class="note">No exercises yet. Tap Edit plan to add some.</p>';
+    $('wFoot').hidden=wEdit;
+  }
+  function touch(){var s=session(true);return s}
+  $('wTabs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;wPid=b.dataset.p;renderW()});
+  $('wEditBtn').addEventListener('click',function(){wEdit=!wEdit;if(!wEdit)$('picBox').hidden=true;renderW()});
+  $('wList').addEventListener('click',function(e){
+    var img=e.target.closest('img.pic');
+    if(img){var f=img.dataset.f==='0'?'1':'0';img.dataset.f=f;img.src=picUrl(img.dataset.img,f);return}
+    var b=e.target.closest('button');if(!b)return;
+    var card=b.closest('.ex'),i=+card.dataset.x,p=plan(),a=b.dataset.a;
+    if(b.classList.contains('ok')){
+      var s=touch(),j=+b.closest('.srow').dataset.s,x=s.ex[i].sets[j];
+      x.d=!x.d;saveW();renderW();if(x.d)startRest();return;
+    }
+    if(a==='add'||a==='rm'){var s2=touch(),ss=s2.ex[i].sets;if(a==='add'){var l=ss[ss.length-1]||{w:'',r:''};ss.push({w:l.w,r:l.r,d:false})}else if(ss.length>1)ss.pop();s2.keep=true;saveW();renderW();return}
+    if(a==='up'&&i>0){p.ex.splice(i-1,0,p.ex.splice(i,1)[0])}
+    else if(a==='dn'&&i<p.ex.length-1){p.ex.splice(i+1,0,p.ex.splice(i,1)[0])}
+    else if(a==='del'){if(!confirm('Remove '+p.ex[i].n+' from this workout?'))return;p.ex.splice(i,1)}
+    else if(a==='s+'){p.ex[i].sets.push(['',''])}
+    else if(a==='s-'){if(p.ex[i].sets.length>1)p.ex[i].sets.pop()}
+    else if(a==='pic'){openLib('pic',i);return}
+    else return;
+    savePlans();renderW();
+  });
+  $('wList').addEventListener('change',function(e){
+    var t=e.target,card=t.closest('.ex');if(!card)return;var i=+card.dataset.x,p=plan();
+    if(t.classList.contains('kg')||t.classList.contains('rp')){
+      var s=touch(),j=+t.closest('.srow').dataset.s,x=s.ex[i].sets[j];
+      if(t.classList.contains('kg'))x.w=t.value===''?'':+t.value;else x.r=t.value===''?'':+t.value;
+      s.keep=true;saveW();return;
+    }
+    if(t.classList.contains('en')){
+      var nn=t.value.trim();if(!nn){t.value=p.ex[i].n;return}
+      var on=p.ex[i].n;p.ex[i].n=nn;
+      Object.keys(wlog).forEach(function(k){wlog[k].ex.forEach(function(x){if(x.n===on)x.n=nn})});saveW();savePlans();renderW();
+    }
+    if(t.classList.contains('em')){p.ex[i].m=t.value.trim();savePlans()}
+  });
+  // Plan settings
+  $('wpName').addEventListener('change',function(){var p=plan(),v=this.value.trim();if(p&&v){p.name=v;savePlans();renderW()}});
+  $('wpDays').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=plan(),d=+b.dataset.d;p.days=p.days||[];var k=p.days.indexOf(d);if(k>=0)p.days.splice(k,1);else{plans.forEach(function(o){if(o.days)o.days=o.days.filter(function(x){return x!==d})});p.days.push(d);p.days.sort()}savePlans();renderW()});
+  $('wpAddEx').addEventListener('click',function(){
+    var p=plan(),n=$('wpExN').value.trim();if(!p||!n)return;
+    var k=Math.max(1,Math.min(10,+$('wpExS').value||3));
+    p.ex.push(X(n,$('wpExM').value.trim(),guessPic(n),k));savePlans();
+    $('wpExN').value='';$('wpExM').value='';renderW();
+  });
+  $('wpNew').addEventListener('click',function(){var id='p'+Date.now();plans.push({id:id,name:'New workout',days:[],ex:[]});wPid=id;savePlans();renderW();$('wpName').focus();$('wpName').select()});
+  $('wpDel').addEventListener('click',function(){var p=plan();if(!p||!confirm('Delete the whole workout "'+p.name+'"? Your past logs are kept.'))return;plans=plans.filter(function(x){return x!==p});savePlans();pickToday();if(!wPid&&plans[0])wPid=plans[0].id;renderW()});
+  $('wpReset').addEventListener('click',function(){if(!confirm('Go back to the original 3-day plan? Your past logs are kept.'))return;plans=JSON.parse(JSON.stringify(DEFP));savePlans();pickToday();renderW()});
+  function guessPic(n){
+    var w=n.toLowerCase().replace(/\(.*?\)/g,' ').split(/[^a-z]+/).filter(function(x){return x.length>2});
+    var best=null,bs=0;PICS.forEach(function(id){var l=id.toLowerCase(),sc=0;w.forEach(function(x){if(l.indexOf(x)>=0)sc++});if(sc>bs){bs=sc;best=id}});
+    return bs>=Math.min(2,w.length)?best:'';
+  }
+  var picMode='pic',picG='';
+  function openLib(mode,i){picMode=mode;picFor=i;picG='';$('picQ').value='';$('picTitle').textContent=mode==='add'?'Add an exercise':'Choose a picture';renderPics();$('picBox').hidden=false}
+  function renderPics(){
+    $('picG').innerHTML=['All'].concat(GROUPS).map(function(g){return '<button type="button" data-g="'+(g==='All'?'':g)+'" aria-pressed="'+((g==='All'?'':g)===picG)+'">'+g+'</button>'}).join('');
+    var q=$('picQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var list=LIB.filter(function(x){var l=x.n.toLowerCase();return (!picG||x.g===picG)&&q.every(function(w){return l.indexOf(w)>=0})});
+    var more=list.length>60;list=list.slice(0,60);
+    $('picList').innerHTML=(picMode==='pic'?'<button type="button" class="pk" data-k="-1"><span class="ph">–</span><span>No picture</span></button>':'')+list.map(function(x){return '<button type="button" class="pk" data-k="'+LIB.indexOf(x)+'"><img loading="lazy" src="'+picUrl(x.id,0)+'" alt="" data-l="'+esc(x.n.charAt(0))+'"><span>'+esc(x.n)+'</span><small>'+x.g+'</small></button>'}).join('')||'<p class="note">Nothing found. Try another word, like curl or press.</p>';
+    $('picMore').textContent=more?'Showing the first 60. Type a word to find more.':'';
+  }
+  $('wpLib').addEventListener('click',function(){openLib('add',-1)});
+  $('picQ').addEventListener('input',renderPics);
+  $('picG').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;picG=b.dataset.g;renderPics()});
+  $('picClose').addEventListener('click',function(){$('picBox').hidden=true});
+  $('picList').addEventListener('click',function(e){
+    var b=e.target.closest('.pk');if(!b)return;var p=plan(),k=+b.dataset.k,x=LIB[k];if(!p)return;
+    if(picMode==='add'){
+      p.ex.push(X(x.n,x.g,x.id,Math.max(1,Math.min(10,+$('wpExS').value||3))));savePlans();
+      $('picBox').hidden=true;renderW();$('wMsg').textContent='';
+      var cards=document.querySelectorAll('#wList .ex');if(cards.length)cards[cards.length-1].scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
+    if(p.ex[picFor]){p.ex[picFor].img=k<0?'':x.id;savePlans()}
+    $('picBox').hidden=true;renderW();
+  });
+  // Rest timer
+  var restT=null,restEnd=0,restLen=ld('gymrest',90),actx=null;
+  function beep(){try{if(!actx)return;var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.value=.2;o.start();o.stop(actx.currentTime+.4)}catch(e){}if(navigator.vibrate)navigator.vibrate(400)}
+  function startRest(){
+    try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume()}catch(e){}
+    restEnd=Date.now()+restLen*1000;$('rest').hidden=false;tick();clearInterval(restT);restT=setInterval(tick,250);
+  }
+  function tick(){
+    var left=Math.max(0,Math.round((restEnd-Date.now())/1000));
+    $('restT').textContent=Math.floor(left/60)+':'+(left%60<10?'0':'')+left%60;
+    if(left<=0){clearInterval(restT);beep();$('restT').textContent='Go!';setTimeout(function(){if(Date.now()>=restEnd)$('rest').hidden=true},4000)}
+  }
+  $('rest').addEventListener('click',function(e){var a=e.target.dataset&&e.target.dataset.r;if(!a)return;
+    if(a==='skip'){clearInterval(restT);$('rest').hidden=true;return}
+    var d=+a;restEnd+=d*1000;restLen=Math.max(15,restLen+d);sv('gymrest',restLen);tick();
+  });
+  $('wFinish').addEventListener('click',function(){
+    var s=wlog[wKey()];
+    if(!s||!s.ex.some(function(e){return e.sets.some(function(x){return x.d})})){$('wMsg').textContent='Tick ✓ on the sets you did first.';return}
+    s.fin=new Date().toISOString();saveW();
+    $('wMsg').textContent='Workout saved on this phone.';
+    if(cid())driveSave('save');
+  });
+  function workoutRows(){
+    var rows=[['Date','Workout','Exercise','Set','kg','Reps','Volume (kg)']];
+    Object.keys(wlog).sort().forEach(function(k){var s=wlog[k];s.ex.forEach(function(e){e.sets.forEach(function(x,j){if(x.d)rows.push([k.slice(0,10),s.name,e.n,j+1,x.w===''?'':+x.w,x.r===''?'':+x.r,(+x.w||0)*(+x.r||0)])})})});
+    return rows;
+  }
+  // Tabs
+  function showTab(t){
+    $('tabFood').hidden=t==='work';$('tabWork').hidden=t!=='work';
+    pressed('tabs',t);sv('gymtab',t);
+    if(t==='work'){renderW()}
+    window.scrollTo(0,0);
+  }
+  $('tabs').addEventListener('click',function(e){var v=e.target.closest('button');if(v)showTab(v.dataset.v)});
+  pickToday();
 
   // ---------- Update app ----------
   var APP_V=+(document.querySelector('meta[name="app-version"]')||{}).content||0;
@@ -666,6 +986,7 @@ a{color:#4f46e5}
   $('updBtn').addEventListener('click',function(){checkUpd(true)});
   if(location.protocol==='https:'){checkUpd(false);document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpd(false)})}
 
+  showTab(ld('gymtab','food')==='work'?'work':'food');
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
 </script>
