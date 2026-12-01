@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Gym Calories">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#4f46e5">
-<meta name="app-version" content="8">
+<meta name="app-version" content="9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -169,6 +169,7 @@ a{color:#4f46e5}
 .rdiv button{font:inherit;font-size:13px;font-weight:700;color:#4f46e5;background:transparent;border:0;padding:4px 6px;cursor:pointer}.rdiv small{color:var(--muted);font-size:12px}
 .wtop{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4;display:flex;align-items:center;justify-content:space-between;background:#0f172a;color:#fff;border-radius:14px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--sh)}.wtop[hidden]{display:none}.wtop b{font-size:24px;font-variant-numeric:tabular-nums}.wtop span{font-weight:600;color:#cbd5e1}
 .rsv{flex:1;text-align:center;font-size:40px}.chips button{min-height:44px;min-width:64px}
+.ex.skipped{opacity:.6}.ex.skipped .pic{filter:grayscale(1)}.skp{font-weight:600;color:var(--muted)}
 .clock{margin:6px 0 0;color:var(--muted);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 #tabWork{padding-bottom:140px}
 .srow .val{height:42px;font:inherit;font-weight:700;font-size:17px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
@@ -687,7 +688,7 @@ a{color:#4f46e5}
     var w1=XLSX.utils.aoa_to_sheet(sum),w2=XLSX.utils.aoa_to_sheet(det);
     w1['!cols']=[{wch:12},{wch:15},{wch:12},{wch:10},{wch:9},{wch:7},{wch:11}];w2['!cols']=[{wch:12},{wch:11},{wch:32},{wch:14},{wch:15},{wch:12},{wch:10},{wch:9}];
     var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,w1,'Daily totals');XLSX.utils.book_append_sheet(wb,w2,'Food details');
-    var wr=workoutRows();if(wr.length>1){var w3=XLSX.utils.aoa_to_sheet(wr);w3['!cols']=[{wch:12},{wch:24},{wch:36},{wch:5},{wch:7},{wch:6},{wch:12}];XLSX.utils.book_append_sheet(wb,w3,'Workouts')}
+    var wr=workoutRows();if(wr.length>1){var w3=XLSX.utils.aoa_to_sheet(wr);w3['!cols']=[{wch:12},{wch:24},{wch:36},{wch:5},{wch:7},{wch:6},{wch:12},{wch:9}];XLSX.utils.book_append_sheet(wb,w3,'Workouts')}
     return {n:days.length,blob:new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:MIME})};
   }
   function driveSave(action,d0,s0){
@@ -831,9 +832,15 @@ a{color:#4f46e5}
       if(e){var dn=e.sets.filter(function(x){return x.d});if(dn.length)return {d:ks[i].slice(0,10),s:dn.map(function(x){return [x.w,x.r]})}}}
     return null;
   }
+  // Best suggestion for set j: the newest day this set was done, else the plan's numbers
+  function prevSet(name,j,before){
+    var ks=Object.keys(wlog).filter(function(k){return k.slice(0,10)<before}).sort().reverse();
+    for(var i=0;i<ks.length;i++){var e=wlog[ks[i]].ex.filter(function(x){return x.n===name})[0];if(e&&e.sets[j]&&e.sets[j].d)return [e.sets[j].w,e.sets[j].r]}
+    return null;
+  }
+  function suggest(pe,j,td){var v=prevSet(pe.n,j,td);if(v)return v;var t=pe.sets[j];if(t&&t[0]!=='')return t;if(j>0)return suggest(pe,j-1,td);return ['','']}
   function freshEx(e,td){
-    var pv=prevSets(e.n,td),src=pv?pv.s:e.sets,out=[];
-    for(var i=0;i<e.sets.length;i++){var v=src[i]||src[src.length-1]||['',''];out.push({w:v[0],r:v[1],d:false})}
+    var out=[];for(var i=0;i<e.sets.length;i++){var v=suggest(e,i,td);out.push({w:v[0],r:v[1],d:false})}
     return {n:e.n,sets:out};
   }
   function session(create){
@@ -865,6 +872,7 @@ a{color:#4f46e5}
     $('wList').innerHTML=p.ex.map(function(pe,i){
       var e=s.ex[i],pv=prevSets(pe.n,td);
       var h='<div class="ex" data-x="'+i+'"><div class="exh">'+thumb(pe,i)+'<div><b>'+esc(pe.n)+'</b><small>'+esc(pe.m||'')+(pv?' · Last time '+new Date(pv.d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'')+'</small></div></div>';
+      if(!wEdit&&e.skip){return h.replace('class="ex"','class="ex skipped"')+'<div class="eb"><span class="skp">Skipped today</span><button type="button" class="btn ghost" data-a="unskip">Undo skip</button></div></div>'}
       if(wEdit){
         h+='<div class="ed"><input class="en" value="'+esc(pe.n)+'" aria-label="Exercise name"><input class="em" value="'+esc(pe.m||'')+'" placeholder="Muscle" aria-label="Muscle group">'+
           '<div class="eb"><button type="button" class="btn ghost" data-a="up" aria-label="Move up">↑</button><button type="button" class="btn ghost" data-a="dn" aria-label="Move down">↓</button><button type="button" class="btn ghost" data-a="pic">Picture</button><button type="button" class="btn ghost" data-a="del">Remove</button></div>'+
@@ -872,12 +880,12 @@ a{color:#4f46e5}
       }else{
         h+='<div class="srow sh"><span>Set</span><span>Previous</span><span>kg</span><span>Reps</span><span></span></div>';
         e.sets.forEach(function(x,j){
-          var pvs=pv&&pv.s[j]?pv.s[j][0]+' kg × '+pv.s[j][1]:(pe.sets[j]&&pe.sets[j][0]!==''?pe.sets[j][0]+' kg × '+pe.sets[j][1]:'–');
+          var sg=prevSet(pe.n,j,td)||(pe.sets[j]&&pe.sets[j][0]!==''?pe.sets[j]:null),pvs=sg?sg[0]+' kg × '+sg[1]:'–';
           h+='<div class="srow'+(x.d?' done':'')+'" data-s="'+j+'"><span class="sn">'+(j+1)+'</span><span class="pv">'+esc(pvs)+'</span><button type="button" class="val" data-a="set" aria-label="Set '+(j+1)+': '+esc(x.w===''?'no':x.w)+' kg. Tap to change">'+(x.w===''?'–':esc(x.w))+'</button><button type="button" class="val" data-a="set" aria-label="Set '+(j+1)+': '+esc(x.r===''?'no':x.r)+' reps. Tap to change">'+(x.r===''?'–':esc(x.r))+'</button><button type="button" class="ok" aria-label="Set '+(j+1)+' done" aria-pressed="'+!!x.d+'">✓</button></div>';
           var nx=e.sets[j+1],took=(x.d&&x.t&&nx&&nx.d&&nx.t&&nx.t>x.t)?'time between sets '+mmss((nx.t-x.t)/1000):'';
           h+='<div class="rdiv"><i></i><button type="button" class="rb" data-a="rt" data-d="-15" data-s="'+j+'" aria-label="Rest after set '+(j+1)+' 15 seconds shorter">−</button><button type="button" class="rv" data-a="rset" data-s="'+j+'" aria-label="Change rest after set '+(j+1)+'">Rest '+mmss(restOf(pe,j))+'</button><button type="button" class="rb" data-a="rt" data-d="15" data-s="'+j+'" aria-label="Rest after set '+(j+1)+' 15 seconds longer">+</button>'+(took?'<small>'+took+'</small>':'')+'<i></i></div>';
         });
-        h+='<div class="eb"><button type="button" class="btn ghost" data-a="add">+ Add set</button>'+(e.sets.length>1?'<button type="button" class="btn ghost" data-a="rm">Remove last set</button>':'')+'</div>';
+        h+='<div class="eb"><button type="button" class="btn ghost" data-a="add">+ Add set</button>'+(e.sets.length>1?'<button type="button" class="btn ghost" data-a="rm">Remove last set</button>':'')+'<button type="button" class="btn ghost" data-a="skip">Skip exercise</button></div>';
       }
       return h+'</div>';
     }).join('')||'<p class="note">No exercises yet. Tap Edit plan to add some.</p>';
@@ -895,10 +903,11 @@ a{color:#4f46e5}
       var s=touch(),j=+b.closest('.srow').dataset.s,x=s.ex[i].sets[j];
       x.d=!x.d;if(x.d)markDone(s,i,j);saveW();renderW();if(x.d)startRest(restOf(p.ex[i],j),p.ex[i].n,j);return;
     }
+    if(a==='skip'||a==='unskip'){var sk=touch();sk.ex[i].skip=a==='skip';if(a==='skip')sk.ex[i].sets.forEach(function(x){x.d=false});sk.keep=true;saveW();renderW();return}
     if(a==='rset'){openRest(i,+b.dataset.s);return}
     if(a==='rt'){var j0=+b.dataset.s,pe=p.ex[i];pe.rests=pe.rests||[];pe.rests[j0]=Math.max(15,Math.min(600,restOf(pe,j0)+(+b.dataset.d)));savePlans();renderW();return}
     if(a==='set'){openSet(i,+b.closest('.srow').dataset.s);return}
-    if(a==='add'||a==='rm'){var s2=touch(),ss=s2.ex[i].sets;if(a==='add'){var l=ss[ss.length-1]||{w:'',r:''};ss.push({w:l.w,r:l.r,d:false})}else if(ss.length>1)ss.pop();s2.keep=true;saveW();renderW();return}
+    if(a==='add'||a==='rm'){var s2=touch(),ss=s2.ex[i].sets;if(a==='add'){var l=ss[ss.length-1]||{w:'',r:''},sg2=prevSet(p.ex[i].n,ss.length,iso(new Date()));ss.push({w:sg2?sg2[0]:l.w,r:sg2?sg2[1]:l.r,d:false})}else if(ss.length>1)ss.pop();s2.keep=true;saveW();renderW();return}
     if(a==='up'&&i>0){p.ex.splice(i-1,0,p.ex.splice(i,1)[0])}
     else if(a==='dn'&&i<p.ex.length-1){p.ex.splice(i+1,0,p.ex.splice(i,1)[0])}
     else if(a==='del'){if(!confirm('Remove '+p.ex[i].n+' from this workout?'))return;p.ex.splice(i,1)}
@@ -1042,15 +1051,20 @@ a{color:#4f46e5}
     el.textContent=(s.fin?'Total time ':'Workout time ')+mmss((end-s.start)/1000);
   },1000);
   $('wFinish').addEventListener('click',function(){
-    var s=wlog[wKey()];
-    if(!s||!s.ex.some(function(e){return e.sets.some(function(x){return x.d})})){$('wMsg').textContent='Tick ✓ on the sets you did first.';return}
-    s.fin=new Date().toISOString();saveW();
-    $('wMsg').textContent='Workout saved on this phone.';
+    if(!plan())return;
+    var s=touch();s.keep=true;if(!s.start)s.start=Date.now();s.fin=new Date().toISOString();
+    var done=0,skipped=0;s.ex.forEach(function(e){var d=e.sets.filter(function(x){return x.d}).length;done+=d;if(!d)skipped++});
+    saveW();clearInterval(restT);$('rest').hidden=true;renderW();
+    $('wMsg').textContent='Workout saved: '+done+' set(s) done'+(skipped?', '+skipped+' exercise(s) skipped':'')+'.'+(cid()?' Sending to Google Drive…':'');
     if(cid())driveSave('save');
   });
   function workoutRows(){
-    var rows=[['Date','Workout','Exercise','Set','kg','Reps','Volume (kg)']];
-    Object.keys(wlog).sort().forEach(function(k){var s=wlog[k];s.ex.forEach(function(e){e.sets.forEach(function(x,j){if(x.d)rows.push([k.slice(0,10),s.name,e.n,j+1,x.w===''?'':+x.w,x.r===''?'':+x.r,(+x.w||0)*(+x.r||0)])})})});
+    var rows=[['Date','Workout','Exercise','Set','kg','Reps','Volume (kg)','Status']];
+    Object.keys(wlog).sort().forEach(function(k){var s=wlog[k];s.ex.forEach(function(e){
+      var dn=e.sets.filter(function(x){return x.d});
+      if(!dn.length){if(s.fin||e.skip)rows.push([k.slice(0,10),s.name,e.n,'','','','','Skipped']);return}
+      e.sets.forEach(function(x,j){if(x.d)rows.push([k.slice(0,10),s.name,e.n,j+1,x.w===''?'':+x.w,x.r===''?'':+x.r,(+x.w||0)*(+x.r||0),'Done'])});
+    })});
     return rows;
   }
   // Tabs
