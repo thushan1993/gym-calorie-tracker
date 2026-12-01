@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Gym Calories">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#4f46e5">
+<meta name="app-version" content="3">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -108,13 +109,96 @@ details details{background:var(--panel)}
 summary{font-size:15px}
 .facts li{border-top:1px solid var(--line)}
 a{color:#4f46e5}
+.today .th{display:flex;justify-content:space-between;font-weight:600;color:var(--muted);font-size:15px}
+.today .big{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px}
+.today .big #dEat{font:700 clamp(52px,15vw,72px)/1 'Barlow',system-ui,sans-serif;letter-spacing:-.02em}
+.today .of{font-size:20px;color:var(--muted);font-weight:600}
+.t{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.t i{display:block;height:100%;width:0;border-radius:99px;transition:width .25s}
+.bigt{height:14px}
+#dLeft.over{color:#e11d48}
+.mac{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.mac b{display:block;font:700 22px/1.2 'Barlow',system-ui,sans-serif;margin-bottom:4px}
+.mac small{color:var(--muted);font-size:13px;display:block}
+.mac .t{margin-bottom:3px}
+.wat{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.wat .h{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.wb{display:flex;gap:8px;margin-top:10px}.wb .btn{flex:1;padding:8px}
+.more details{background:var(--panel)}
+#dashList{display:none}
+.upd{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fef3c7;color:#78350f;border-radius:14px;padding:10px 14px;margin:10px 0 4px;font-weight:600;font-size:15px}
+.upd[hidden]{display:none}.upd .btn{white-space:nowrap}
+.datebar input{min-width:0;padding:10px 8px}.datebar .btn{padding:10px 10px}
 </style>
 </head>
 <body>
 <main>
-  <header class="top"><img class="logo" src="icon-180.png" alt="" aria-hidden="true"><div><h1>Gym Calorie Tracker</h1><p class="sub">Daily targets, food log and progress in one place.</p></div></header>
-  <div class="grid">
-    <section class="panel" aria-label="Your details">
+  <header class="top"><img class="logo" src="icon-180.png" alt="" aria-hidden="true"><h1>Gym Calories</h1></header>
+
+  <div id="updBar" class="upd" hidden><span>A new version of the app is ready.</span><button type="button" class="btn" id="updNow">Update now</button></div>
+
+  <section class="panel today" aria-label="Today" aria-live="polite">
+    <div class="th"><span id="dLbl">Today</span><span id="dLeft"></span></div>
+    <div class="big"><span id="dEat">0</span><span class="of">/ <span id="dTgt">0</span> kcal</span></div>
+    <div class="t bigt"><i id="dBar"></i></div>
+    <div class="mac">
+      <div><small>Protein</small><b id="mP">0 g</b><div class="t"><i id="mPb" style="background:var(--p)"></i></div><small id="mPt"></small></div>
+      <div><small>Carbs</small><b id="mC">0 g</b><div class="t"><i id="mCb" style="background:var(--c)"></i></div><small id="mCt"></small></div>
+      <div><small>Fat</small><b id="mF">0 g</b><div class="t"><i id="mFb" style="background:var(--f)"></i></div><small id="mFt"></small></div>
+    </div>
+    <div class="wat">
+      <div class="h"><span id="wTxt">Water</span><span id="wLeft"></span></div>
+      <div class="t"><i id="wBar" style="width:0%;background:#0ea5e9"></i></div>
+      <div id="wBtns" class="wb"><button type="button" class="btn ghost" data-w="250">+250 ml</button><button type="button" class="btn ghost" data-w="500">+500 ml</button><button type="button" class="btn ghost" data-w="-250" aria-label="Undo 250 ml">Undo</button></div>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top:14px" aria-label="Add food">
+    <h2>Add food</h2>
+    <div class="datebar">
+      <button type="button" class="btn ghost" id="prevD" aria-label="Previous day">‹</button>
+      <input id="day" type="date" aria-label="Date">
+      <button type="button" class="btn ghost" id="nextD" aria-label="Next day">›</button>
+      <button type="button" class="btn ghost" id="todayD">Today</button>
+    </div>
+    <div class="seg" id="meal" style="margin-top:10px">
+      <button type="button" data-v="breakfast" aria-pressed="false">Breakfast</button>
+      <button type="button" data-v="lunch" aria-pressed="false">Lunch</button>
+      <button type="button" data-v="dinner" aria-pressed="false">Dinner</button>
+      <button type="button" data-v="snack" aria-pressed="false">Snack</button>
+    </div>
+    <div class="add a4">
+      <select id="food" aria-label="Food" class="wide"></select>
+      <input id="qty" type="number" inputmode="decimal" min="0" value="100" aria-label="Amount">
+      <select id="unit" aria-label="Unit"></select>
+      <button type="button" class="btn wide" id="addBtn">+ Add</button>
+    </div>
+    <ul class="l" id="log"></ul>
+    <div style="margin-top:16px"><button type="button" class="btn" id="subBtn" style="width:100%;padding:14px;font-size:17px">Submit day to Google Drive</button><p class="note" id="subMsg" aria-live="polite" style="margin-top:8px"></p></div>
+  </section>
+
+  <section class="more" aria-label="More">
+    <h2 style="margin:22px 4px 0">More</h2>
+    <details>
+      <summary>My targets and body details</summary>
+      <div style="margin-top:12px">
+      <div class="target"><div><span class="n" id="kcal">0</span><span class="u">kcal per day</span></div><p id="goalTxt"></p></div>
+      <div class="panel" style="margin-top:18px">
+        <div class="macros">
+          <div class="m" style="border-color:var(--p)"><b id="gp">0 g</b><small>Protein</small></div>
+          <div class="m" style="border-color:var(--c)"><b id="gc">0 g</b><small>Carbs</small></div>
+          <div class="m" style="border-color:var(--f)"><b id="gf">0 g</b><small>Fat</small></div>
+        </div>
+        <div class="bar" aria-hidden="true"><span id="bp" style="background:var(--p)"></span><span id="bc" style="background:var(--c)"></span><span id="bf" style="background:var(--f)"></span></div>
+        <ul class="facts">
+          <li>Resting burn (BMR) <strong id="bmr"></strong></li>
+          <li>Maintenance calories <strong id="tdee"></strong></li>
+          <li>Protein per kg bodyweight <strong id="ppk"></strong></li>
+        </ul>
+        <p class="note">Uses the Mifflin-St Jeor formula. Protein is set at 1.8–2.2 g per kg and fat at 25% of calories, with carbs filling the rest. Track your weight for 2–3 weeks and adjust by 100–200 kcal if needed.</p>
+      </div>
+    </div>
+      <div class="panel" style="margin-top:12px">
       <div class="lbl" style="margin-top:0">Units</div>
       <div class="seg" id="units"><button type="button" data-v="metric" aria-pressed="true">kg / cm</button><button type="button" data-v="imperial" aria-pressed="false">lb / in</button></div>
       <div class="lbl">Sex</div>
@@ -140,62 +224,12 @@ a{color:#4f46e5}
         <option value="0.1">Lean bulk (about 10% surplus)</option>
         <option value="0.15">Bulk (about 15% surplus)</option>
       </select>
-    </section>
-    <section aria-live="polite" aria-label="Your results">
-      <div class="target"><div><span class="n" id="kcal">0</span><span class="u">kcal per day</span></div><p id="goalTxt"></p></div>
-      <div class="panel" style="margin-top:18px">
-        <div class="macros">
-          <div class="m" style="border-color:var(--p)"><b id="gp">0 g</b><small>Protein</small></div>
-          <div class="m" style="border-color:var(--c)"><b id="gc">0 g</b><small>Carbs</small></div>
-          <div class="m" style="border-color:var(--f)"><b id="gf">0 g</b><small>Fat</small></div>
-        </div>
-        <div class="bar" aria-hidden="true"><span id="bp" style="background:var(--p)"></span><span id="bc" style="background:var(--c)"></span><span id="bf" style="background:var(--f)"></span></div>
-        <ul class="facts">
-          <li>Resting burn (BMR) <strong id="bmr"></strong></li>
-          <li>Maintenance calories <strong id="tdee"></strong></li>
-          <li>Protein per kg bodyweight <strong id="ppk"></strong></li>
-        </ul>
-        <p class="note">Uses the Mifflin-St Jeor formula. Protein is set at 1.8–2.2 g per kg and fat at 25% of calories, with carbs filling the rest. Track your weight for 2–3 weeks and adjust by 100–200 kcal if needed.</p>
-      </div>
-    </section>
-  </div>
-
-  <section class="panel" style="margin-top:18px" aria-label="Dashboard">
-    <h2>Dashboard</h2>
-    <p class="note" style="margin:4px 0 0">Today</p>
-    <div id="dProg"></div>
-    <div class="pr"><div class="h"><span id="wTxt">Water: 0 of 2.5 L</span><span id="wLeft"></span></div><div class="t"><i id="wBar" style="width:0%;background:#0ea5e9"></i></div>
-      <div id="wBtns" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn ghost" data-w="250">+250 ml</button><button type="button" class="btn ghost" data-w="500">+500 ml</button><button type="button" class="btn ghost" data-w="1000">+1 L</button><button type="button" class="btn ghost" data-w="-250">Undo 250 ml</button></div>
-      <p class="note" style="margin-top:8px">Goal is about 35 ml per kg of body weight. Water has 0 calories, so it never changes your calorie target.</p></div>
-    <ul class="l" id="dashList"></ul>
-  </section>
-
-  <section class="panel" style="margin-top:18px" aria-label="Food log">
-    <h2>Daily food log</h2>
-    <div class="datebar">
-      <button type="button" class="btn ghost" id="prevD" aria-label="Previous day">‹</button>
-      <input id="day" type="date" aria-label="Date">
-      <button type="button" class="btn ghost" id="nextD" aria-label="Next day">›</button>
-      <button type="button" class="btn ghost" id="todayD">Today</button>
     </div>
-    <div class="lbl">Meal</div>
-    <div class="seg" id="meal">
-      <button type="button" data-v="breakfast" aria-pressed="false">Breakfast</button>
-      <button type="button" data-v="lunch" aria-pressed="false">Lunch</button>
-      <button type="button" data-v="dinner" aria-pressed="false">Dinner</button>
-      <button type="button" data-v="snack" aria-pressed="false">Snack</button>
-    </div>
-    <div class="add a4">
-      <select id="food" aria-label="Food" class="wide"></select>
-      <input id="qty" type="number" inputmode="decimal" min="0" value="100" aria-label="Amount">
-      <select id="unit" aria-label="Unit"></select>
-      <button type="button" class="btn wide" id="addBtn">Add food</button>
-    </div>
-    <ul class="l" id="log"></ul>
-    <div id="prog"></div>
-    <div style="margin-top:18px"><button type="button" class="btn" id="subBtn" style="width:100%;padding:14px;font-size:17px">Submit day</button><p class="note" id="subMsg" aria-live="polite" style="margin-top:8px"></p></div>
-    <div style="margin-top:14px"><button type="button" class="btn ghost" id="clearBtn">Clear this day</button></div>
-
+    </details>
+    <details>
+      <summary>Recent days</summary>
+      <ul class="l" id="hist"></ul>
+    </details>
     <details>
       <summary>Manage my foods</summary>
       <p class="note" style="margin-top:8px">Add a food, or edit or delete any food in the list. Values are per 100 g. Earlier days in your log keep their numbers.</p>
@@ -213,13 +247,7 @@ a{color:#4f46e5}
       <ul class="l" id="fl"></ul>
       <div style="margin-top:12px"><button type="button" class="btn ghost" id="resetF">Restore original food list</button></div>
     </details>
-
     <details>
-      <summary>Recent days</summary>
-      <ul class="l" id="hist"></ul>
-    </details>
-
-    <details open>
       <summary>Save to Google Drive</summary>
       <p class="note" style="margin-top:8px">Tap Submit day (or Save to Drive). The app keeps one Excel file, <b>gym-calories-master.xlsx</b>, in a folder called <b>Gym Calorie Tracker</b> in your Google Drive, with a row for every day. The same file is updated each time. Google may ask you to sign in about once an hour.</p>
       <p id="drState" style="font-weight:600;margin:10px 0 0"></p>
@@ -238,7 +266,6 @@ a{color:#4f46e5}
         <p class="note" id="cidMsg"></p>
       </details>
     </details>
-
     <details>
       <summary>Back up and restore</summary>
       <p class="note" style="margin-top:8px">Save all your foods, daily logs and details as text. Copy it into a note or a Google Doc. To restore, paste the text in the box and tap Restore, or pick a backup file.</p>
@@ -251,6 +278,13 @@ a{color:#4f46e5}
       </div>
       <p class="note" id="bkMsg" aria-live="polite"></p>
     </details>
+    <details>
+      <summary>Update app</summary>
+      <p class="note" style="margin-top:8px">Gets the newest version of the app. Your foods, logs and settings stay safe on this phone.</p>
+      <button type="button" class="btn" id="updBtn" style="width:100%;margin-top:6px">Check for update</button>
+      <p class="note" id="updMsg" aria-live="polite"></p>
+    </details>
+    <div style="margin-top:14px"><button type="button" class="btn ghost" id="clearBtn">Clear this day</button></div>
   </section>
 </main>
 <script>
@@ -416,19 +450,28 @@ a{color:#4f46e5}
   }
   var water=ld('gymwater',{});
   function renderWater(){
-    var td=iso(new Date()),v=water[td]||0,t=(T&&T.w)||2500;
+    var td=day,v=water[td]||0,t=(T&&T.w)||2500;
     $('wTxt').textContent='Water: '+(v/1000).toFixed(2)+' of '+(t/1000).toFixed(1)+' L';
     $('wLeft').textContent=v>=t?'Goal reached':(t-v)+' ml left';
     $('wBar').style.width=Math.min(100,v/t*100)+'%';
   }
-  $('wBtns').addEventListener('click',function(e){var a=e.target.dataset&&e.target.dataset.w;if(a==null)return;var td=iso(new Date());water[td]=Math.max(0,(water[td]||0)+(+a));sv('gymwater',water);renderWater()});
+  $('wBtns').addEventListener('click',function(e){var a=e.target.dataset&&e.target.dataset.w;if(a==null)return;var td=day;water[td]=Math.max(0,(water[td]||0)+(+a));sv('gymwater',water);renderWater()});
   function dsum(d){var s={k:0,p:0,c:0,f:0};(logs[d]||[]).forEach(function(x){s.k+=x.k;s.p+=x.p;s.c+=x.c;s.f+=x.f});return s}
   function renderDash(){
-    var a=dsum(iso(new Date()));
-    var pr=T?[['Calories',a.k,T.kcal,'kcal','var(--plate)'],['Protein',a.p,T.p,'g','var(--p)'],['Carbs',a.c,T.c,'g','var(--c)'],['Fat',a.f,T.f,'g','var(--f)']]:[];
-    $('dProg').innerHTML=pr.map(function(r){var left=Math.round(r[2]-r[1]),pct=r[2]>0?Math.min(100,r[1]/r[2]*100):0;return '<div class="pr"><div class="h"><span>'+r[0]+': <strong>'+Math.round(r[1])+'</strong> of '+r[2]+' '+r[3]+'</span><span>'+(left>=0?left+' '+r[3]+' left':Math.abs(left)+' '+r[3]+' over')+'</span></div><div class="t"><i style="width:'+pct+'%;background:'+r[4]+'"></i></div></div>'}).join('');
-    var ds=Object.keys(logs).filter(function(d){return logs[d]&&logs[d].length}).sort().reverse().slice(0,14);
-    $('dashList').innerHTML=ds.length?'<li><small>Day</small><small>Calories</small><small>Protein</small></li>'+ds.map(function(d){var s=dsum(d);return '<li><span>'+d+'</span><b>'+Math.round(s.k)+'</b><b>'+Math.round(s.p)+' g</b></li>'}).join(''):'<li><small>No days logged yet.</small></li>';
+    var a=dsum(day),td=iso(new Date());
+    $('dLbl').textContent=day===td?'Today':new Date(day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'});
+    var k=Math.round(a.k);$('dEat').textContent=k.toLocaleString('en-US');
+    if(!T)return;
+    $('dTgt').textContent=T.kcal.toLocaleString('en-US');
+    var left=T.kcal-k,el=$('dLeft');
+    el.textContent=left>=0?left.toLocaleString('en-US')+' kcal left':Math.abs(left).toLocaleString('en-US')+' kcal over';
+    el.className=left<0?'over':'';
+    $('dBar').style.width=Math.min(100,k/T.kcal*100)+'%';$('dBar').style.background=left<0?'#e11d48':'var(--plate)';
+    [['P',a.p,T.p],['C',a.c,T.c],['F',a.f,T.f]].forEach(function(r){
+      var v=Math.round(r[1]);$('m'+r[0]).textContent=v+' g';
+      $('m'+r[0]+'b').style.width=Math.min(100,r[2]?v/r[2]*100:0)+'%';
+      $('m'+r[0]+'t').textContent='of '+r[2]+' g';
+    });
   }
   function renderHist(){
     renderDash();renderWater();subState();
@@ -447,16 +490,11 @@ a{color:#4f46e5}
     M.forEach(function(m){
       var items=[],sum=0;
       log.forEach(function(x,i){if((x.m||'snack')===m[0]){items.push([x,i]);sum+=x.k}});
+      if(!items.length)return;
       h+='<li class="mh"><span>'+m[1]+'</span><span>'+Math.round(sum)+' kcal</span></li>';
       h+=items.length?items.map(function(a){var x=a[0];return '<li><div>'+esc(x.n)+'<small>'+esc(x.q)+' · P '+Math.round(x.p)+' · C '+Math.round(x.c)+' · F '+Math.round(x.f)+'</small></div><span class="k">'+Math.round(x.k)+' kcal</span><button type="button" class="btn ghost" data-i="'+a[1]+'" aria-label="Remove '+esc(x.n)+'">Remove</button></li>'}).join(''):'<li class="empty">Nothing added yet.</li>';
     });
-    $('log').innerHTML=h;
-    var s={k:0,p:0,c:0,f:0};log.forEach(function(x){s.k+=x.k;s.p+=x.p;s.c+=x.c;s.f+=x.f});
-    if(!T){$('prog').innerHTML='';return}
-    var rows=[['Calories',s.k,T.kcal,'kcal','var(--plate)'],['Protein',s.p,T.p,'g','var(--p)'],['Carbs',s.c,T.c,'g','var(--c)'],['Fat',s.f,T.f,'g','var(--f)']];
-    $('prog').innerHTML=rows.map(function(r){
-      var left=Math.round(r[2]-r[1]),pct=r[2]>0?Math.min(100,r[1]/r[2]*100):0;
-      return '<div class="pr"><div class="h"><span>'+r[0]+': <strong>'+Math.round(r[1])+'</strong> of '+r[2]+' '+r[3]+'</span><span>'+(left>=0?left+' '+r[3]+' left':Math.abs(left)+' '+r[3]+' over')+'</span></div><div class="t"><i style="width:'+pct+'%;background:'+r[4]+'"></i></div></div>'}).join('');
+    $('log').innerHTML=h||'<li class="empty">Nothing added yet. Pick a food above and tap Add.</li>';
     renderHist();
   }
   $('log').addEventListener('click',function(e){var i=e.target.dataset&&e.target.dataset.i;if(i==null)return;cur().splice(+i,1);saveLogs();renderLog()});
@@ -603,6 +641,30 @@ a{color:#4f46e5}
     if(pend.a==='submit'){submitting=true;if(pend.d&&pend.d!==day)setDay(pend.d);$('subMsg').textContent='Submitting…'}
     driveSave(pend.a,pend.d,pend.s);
   }
+
+  // ---------- Update app ----------
+  var APP_V=+(document.querySelector('meta[name="app-version"]')||{}).content||0;
+  if(/[?&]v=\d/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
+  function latestV(){
+    return fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="app-version" content="(\d+)"/);return m?+m[1]:0});
+  }
+  function doUpdate(){
+    $('updMsg').textContent='Updating…';
+    var jobs=[];
+    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));
+    if(window.caches)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}));
+    Promise.all(jobs).catch(function(){}).then(function(){location.replace(location.pathname+'?v='+Date.now())});
+  }
+  function checkUpd(manual){
+    if(manual)$('updMsg').textContent='Checking…';
+    latestV().then(function(v){
+      if(v>APP_V){$('updBar').hidden=false;if(manual)doUpdate()}
+      else if(manual)$('updMsg').textContent='You have the newest version (version '+APP_V+').';
+    },function(){if(manual)$('updMsg').textContent='Could not check. Are you online?'});
+  }
+  $('updNow').addEventListener('click',doUpdate);
+  $('updBtn').addEventListener('click',function(){checkUpd(true)});
+  if(location.protocol==='https:'){checkUpd(false);document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpd(false)})}
 
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
