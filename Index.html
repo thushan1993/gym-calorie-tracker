@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gym Calories">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Gym Calorie Tracker</title>
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#e9ebed;--panel:#f6f7f8;--ink:#1a1e23;--muted:#5d6670;--line:#cfd3d8;--plate:#d4283c;--p:#d4283c;--c:#2b2f36;--f:#b88a1e;--on-plate:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--panel:#1d2126;--ink:#eef0f2;--muted:#9aa3ad;--line:#343a42;--plate:#ef4458;--p:#ef4458;--c:#8d97a3;--f:#e0b23c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171b;--panel:#1d2126;--ink:#eef0f2;--muted:#9aa3ad;--line:#343a42;--plate:#ef4458;--p:#ef4458;--c:#8d97a3;--f:#e0b23c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 'Barlow',system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 48px}
+h1{font:700 clamp(34px,7vw,56px)/1 'Barlow Condensed',Impact,sans-serif;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 24px;max-width:52ch}
+.grid{display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr;align-items:start}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+label,.lbl{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--plate);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-weight:600;padding:9px;border:0;background:var(--bg);color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.target{background:var(--plate);color:var(--on-plate);border-radius:10px;padding:22px 20px}
+.target .n{font:700 clamp(64px,16vw,96px)/.95 'Barlow Condensed',Impact,sans-serif}
+.target .u{font:600 20px 'Barlow Condensed',sans-serif;margin-left:6px}
+.target p{margin:6px 0 0;opacity:.92}
+.bar{display:flex;height:16px;border-radius:4px;overflow:hidden;margin:18px 0 12px;background:var(--line)}
+.bar span{display:block;height:100%;transition:width .25s}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.m{border-left:5px solid var(--line);padding-left:10px}
+.m b{display:block;font:700 30px/1.1 'Barlow Condensed',sans-serif}
+.m small{color:var(--muted)}
+.facts{margin:16px 0 0;padding:0;list-style:none;color:var(--muted);font-size:14px}
+.facts li{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0}
+.facts strong{color:var(--ink)}
+.note{color:var(--muted);font-size:13px;margin-top:18px}
+h2{font:700 28px/1.1 'Barlow Condensed',Impact,sans-serif;margin:0 0 4px}
+.add{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-top:12px}
+.add .wide{grid-column:1/-1}
+@media(min-width:760px){.add.a4{grid-template-columns:2fr 1fr 1fr auto}.add.a4 .wide{grid-column:auto}}
+.btn{font:inherit;font-weight:600;border:0;border-radius:6px;padding:10px 18px;background:var(--plate);color:var(--on-plate);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);padding:4px 10px;font-size:13px}
+ul.l{list-style:none;margin:16px 0 0;padding:0}
+#log li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding:9px 0}
+#log small{color:var(--muted);display:block}
+#log .k{font:700 20px 'Barlow Condensed',sans-serif}
+#log li.mh{display:flex;justify-content:space-between;font:700 22px 'Barlow Condensed',sans-serif;border-top:2px solid var(--ink);margin-top:10px}
+#log li.empty{display:block;color:var(--muted);font-size:14px}
+.pr{margin-top:12px}
+.pr .h{display:flex;justify-content:space-between;font-size:14px}
+.pr .t{height:10px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
+.pr .t i{display:block;height:100%}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600}
+.datebar{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;margin:12px 0 4px}
+.datebar .btn{padding:10px 14px}
+#fl li,#hist li,#dashList li{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:7px 0;font-size:15px}
+#fl small,#hist small{color:var(--muted)}
+#hist li{grid-template-columns:1fr auto}
+#fsearch{margin-top:12px}
+@media(prefers-reduced-motion:reduce){.bar span{transition:none}}
+:root{--bg:#f3f5f9;--panel:#fff;--ink:#0f172a;--muted:#64748b;--line:#e5e9f0;--plate:#4f46e5;--p:#10b981;--c:#f59e0b;--f:#f43f5e;--sh:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--panel:#131a2e;--ink:#e8ecf6;--muted:#93a0bb;--line:#243049;--plate:#818cf8;--p:#34d399;--c:#fbbf24;--f:#fb7185;--sh:none}}
+:root[data-theme="dark"]{--bg:#0b1020;--panel:#131a2e;--ink:#e8ecf6;--muted:#93a0bb;--line:#243049;--plate:#818cf8;--p:#34d399;--c:#fbbf24;--f:#fb7185;--sh:none}
+body{font:400 16px/1.5 'Barlow',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1040px;display:flex;flex-direction:column;padding:20px 16px 56px}
+.top{display:flex;align-items:center;gap:14px;order:-3;margin-bottom:4px}
+.logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#4338ca,#6366f1);color:#fff;display:grid;place-items:center;font:700 22px 'Barlow',sans-serif;box-shadow:var(--sh)}
+[aria-label="Dashboard"]{order:-2}
+h1{font:700 clamp(24px,5vw,32px)/1.1 'Barlow',system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+.sub{margin:2px 0 0;font-size:14px;max-width:none}
+h2{font:700 20px/1.2 'Barlow',system-ui,sans-serif;letter-spacing:-.005em}
+.panel{border-radius:16px;box-shadow:var(--sh);padding:22px;background:var(--panel)}
+.target{background:linear-gradient(135deg,#4338ca,#6366f1);border-radius:16px;box-shadow:var(--sh)}
+.target .n{font:700 clamp(56px,14vw,84px)/1 'Barlow',system-ui,sans-serif;letter-spacing:-.02em}
+.target .u{font:600 16px 'Barlow',sans-serif}
+.m{border-left-width:4px;border-radius:2px}
+.m b{font:700 26px/1.1 'Barlow',system-ui,sans-serif}
+.bar{height:10px;border-radius:99px}
+.pr{margin-top:14px}.pr .h{font-size:14px}.pr .t{height:8px;border-radius:99px}.pr .t i{border-radius:99px}
+input,select,textarea{border-radius:10px;background:var(--bg)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
+.seg{border-radius:12px;padding:3px;gap:3px;background:var(--bg)}
+.seg button{border-radius:9px;background:transparent}
+.seg button[aria-pressed="true"]{background:#4f46e5;color:#fff}
+.btn{background:#4f46e5;color:#fff;border-radius:10px;box-shadow:0 1px 2px rgba(79,70,229,.3)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--muted);box-shadow:none}
+#log li.mh{border-top:0;margin-top:14px;padding:8px 12px;background:var(--bg);border-radius:10px;font:700 17px 'Barlow',system-ui,sans-serif}
+#dashList li:first-child{border-top:0;font-weight:600}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);margin-top:14px}
+details details{background:var(--panel)}
+summary{font-size:15px}
+.facts li{border-top:1px solid var(--line)}
+a{color:#4f46e5}
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><img class="logo" src="icon-180.png" alt="" aria-hidden="true"><div><h1>Gym Calorie Tracker</h1><p class="sub">Daily targets, food log and progress in one place.</p></div></header>
+  <div class="grid">
+    <section class="panel" aria-label="Your details">
+      <div class="lbl" style="margin-top:0">Units</div>
+      <div class="seg" id="units"><button type="button" data-v="metric" aria-pressed="true">kg / cm</button><button type="button" data-v="imperial" aria-pressed="false">lb / in</button></div>
+      <div class="lbl">Sex</div>
+      <div class="seg" id="sex"><button type="button" data-v="m" aria-pressed="true">Male</button><button type="button" data-v="f" aria-pressed="false">Female</button></div>
+      <div class="row">
+        <div><label for="age">Age</label><input id="age" type="number" inputmode="numeric" min="14" max="90" value="25"></div>
+        <div><label for="wt" id="wtl">Weight (kg)</label><input id="wt" type="number" inputmode="decimal" min="30" value="75"></div>
+      </div>
+      <label for="ht" id="htl">Height (cm)</label>
+      <input id="ht" type="number" inputmode="decimal" min="100" value="175">
+      <label for="act">Training and daily activity</label>
+      <select id="act">
+        <option value="1.2">Desk job, 0–1 workouts a week</option>
+        <option value="1.375">2–3 gym sessions a week</option>
+        <option value="1.55" selected>4–5 gym sessions a week</option>
+        <option value="1.725">6–7 gym sessions a week</option>
+        <option value="1.9">Daily training plus a physical job</option>
+      </select>
+      <label for="goal">Goal</label>
+      <select id="goal">
+        <option value="-0.2">Lose fat (about 20% deficit)</option>
+        <option value="0" selected>Maintain weight</option>
+        <option value="0.1">Lean bulk (about 10% surplus)</option>
+        <option value="0.15">Bulk (about 15% surplus)</option>
+      </select>
+    </section>
+    <section aria-live="polite" aria-label="Your results">
+      <div class="target"><div><span class="n" id="kcal">0</span><span class="u">kcal per day</span></div><p id="goalTxt"></p></div>
+      <div class="panel" style="margin-top:18px">
+        <div class="macros">
+          <div class="m" style="border-color:var(--p)"><b id="gp">0 g</b><small>Protein</small></div>
+          <div class="m" style="border-color:var(--c)"><b id="gc">0 g</b><small>Carbs</small></div>
+          <div class="m" style="border-color:var(--f)"><b id="gf">0 g</b><small>Fat</small></div>
+        </div>
+        <div class="bar" aria-hidden="true"><span id="bp" style="background:var(--p)"></span><span id="bc" style="background:var(--c)"></span><span id="bf" style="background:var(--f)"></span></div>
+        <ul class="facts">
+          <li>Resting burn (BMR) <strong id="bmr"></strong></li>
+          <li>Maintenance calories <strong id="tdee"></strong></li>
+          <li>Protein per kg bodyweight <strong id="ppk"></strong></li>
+        </ul>
+        <p class="note">Uses the Mifflin-St Jeor formula. Protein is set at 1.8–2.2 g per kg and fat at 25% of calories, with carbs filling the rest. Track your weight for 2–3 weeks and adjust by 100–200 kcal if needed.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" style="margin-top:18px" aria-label="Dashboard">
+    <h2>Dashboard</h2>
+    <p class="note" style="margin:4px 0 0">Today</p>
+    <div id="dProg"></div>
+    <div class="pr"><div class="h"><span id="wTxt">Water: 0 of 2.5 L</span><span id="wLeft"></span></div><div class="t"><i id="wBar" style="width:0%;background:#0ea5e9"></i></div>
+      <div id="wBtns" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn ghost" data-w="250">+250 ml</button><button type="button" class="btn ghost" data-w="500">+500 ml</button><button type="button" class="btn ghost" data-w="1000">+1 L</button><button type="button" class="btn ghost" data-w="-250">Undo 250 ml</button></div>
+      <p class="note" style="margin-top:8px">Goal is about 35 ml per kg of body weight. Water has 0 calories, so it never changes your calorie target.</p></div>
+    <ul class="l" id="dashList"></ul>
+  </section>
+
+  <section class="panel" style="margin-top:18px" aria-label="Food log">
+    <h2>Daily food log</h2>
+    <div class="datebar">
+      <button type="button" class="btn ghost" id="prevD" aria-label="Previous day">‹</button>
+      <input id="day" type="date" aria-label="Date">
+      <button type="button" class="btn ghost" id="nextD" aria-label="Next day">›</button>
+      <button type="button" class="btn ghost" id="todayD">Today</button>
+    </div>
+    <div class="lbl">Meal</div>
+    <div class="seg" id="meal">
+      <button type="button" data-v="breakfast" aria-pressed="false">Breakfast</button>
+      <button type="button" data-v="lunch" aria-pressed="false">Lunch</button>
+      <button type="button" data-v="dinner" aria-pressed="false">Dinner</button>
+      <button type="button" data-v="snack" aria-pressed="false">Snack</button>
+    </div>
+    <div class="add a4">
+      <select id="food" aria-label="Food" class="wide"></select>
+      <input id="qty" type="number" inputmode="decimal" min="0" value="100" aria-label="Amount">
+      <select id="unit" aria-label="Unit"></select>
+      <button type="button" class="btn wide" id="addBtn">Add food</button>
+    </div>
+    <ul class="l" id="log"></ul>
+    <div id="prog"></div>
+    <div style="margin-top:18px"><button type="button" class="btn" id="subBtn" style="width:100%;padding:14px;font-size:17px">Submit day</button><p class="note" id="subMsg" aria-live="polite" style="margin-top:8px"></p></div>
+    <div style="margin-top:14px"><button type="button" class="btn ghost" id="clearBtn">Clear this day</button></div>
+
+    <details>
+      <summary>Manage my foods</summary>
+      <p class="note" style="margin-top:8px">Add a food, or edit or delete any food in the list. Values are per 100 g. Earlier days in your log keep their numbers.</p>
+      <div class="add" id="ff">
+        <input id="cn" class="wide" placeholder="Food name" aria-label="Food name">
+        <input id="ck" type="number" inputmode="decimal" placeholder="kcal" aria-label="Calories per 100 g">
+        <input id="cp" type="number" inputmode="decimal" placeholder="Protein g" aria-label="Protein per 100 g">
+        <input id="cc" type="number" inputmode="decimal" placeholder="Carbs g" aria-label="Carbs per 100 g">
+        <input id="cf" type="number" inputmode="decimal" placeholder="Fat g" aria-label="Fat per 100 g">
+        <input id="cl" placeholder="Piece name (optional)" aria-label="Piece name">
+        <input id="cg" type="number" inputmode="decimal" placeholder="Grams per piece" aria-label="Grams per piece">
+        <button type="button" class="btn wide" id="custBtn">Save food</button>
+      </div>
+      <input id="fsearch" type="search" placeholder="Search foods" aria-label="Search foods">
+      <ul class="l" id="fl"></ul>
+      <div style="margin-top:12px"><button type="button" class="btn ghost" id="resetF">Restore original food list</button></div>
+    </details>
+
+    <details>
+      <summary>Recent days</summary>
+      <ul class="l" id="hist"></ul>
+    </details>
+
+    <details open>
+      <summary>Save to Google Drive</summary>
+      <p class="note" style="margin-top:8px">Tap Submit day (or Save to Drive). The app keeps one Excel file, <b>gym-calories-master.xlsx</b>, in a folder called <b>Gym Calorie Tracker</b> in your Google Drive, with a row for every day. The same file is updated each time. Google may ask you to sign in about once an hour.</p>
+      <p id="drState" style="font-weight:600;margin:10px 0 0"></p>
+      <div class="add">
+        <button type="button" class="btn" id="drSave">Save to Drive</button>
+        <button type="button" class="btn ghost" id="drOut">Sign out of Google</button>
+      </div>
+      <p class="note" id="drMsg" aria-live="polite"></p>
+      <details>
+        <summary>Google setup (one time)</summary>
+        <p class="note" style="margin-top:8px">Paste your Google Client ID here. It ends with <b>.apps.googleusercontent.com</b>.</p>
+        <div class="add">
+          <input id="cidIn" class="wide" placeholder="Client ID" aria-label="Google Client ID" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <button type="button" class="btn ghost wide" id="cidSave">Save Client ID</button>
+        </div>
+        <p class="note" id="cidMsg"></p>
+      </details>
+    </details>
+
+    <details>
+      <summary>Back up and restore</summary>
+      <p class="note" style="margin-top:8px">Save all your foods, daily logs and details as text. Copy it into a note or a Google Doc. To restore, paste the text in the box and tap Restore, or pick a backup file.</p>
+      <div class="add">
+        <button type="button" class="btn" id="bkBtn">Back up now</button>
+        <input id="bkFile" type="file" accept=".json,application/json,text/plain" aria-label="Restore from a backup file">
+        <textarea id="bkTxt" class="wide" rows="4" placeholder="Backup text appears here after you back up. Paste a backup here to restore from text." aria-label="Backup text" style="width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px"></textarea>
+        <button type="button" class="btn wide" id="bkCopy">Copy all backup text</button>
+        <button type="button" class="btn ghost wide" id="bkRest">Restore from text above</button>
+      </div>
+      <p class="note" id="bkMsg" aria-live="polite"></p>
+    </details>
+  </section>
+</main>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+  function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function rm(k){try{localStorage.removeItem(k)}catch(e){}}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
+  function shift(s,n){var p=s.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]+n);return iso(d)}
+
+  // Coming back from Google sign-in: read the token from the address, then clean the address.
+  var authNote='';
+  (function(){
+    var h=location.hash;if(!h||h.length<2)return;
+    var q=new URLSearchParams(h.slice(1));
+    if(!q.get('access_token')&&!q.get('error'))return;
+    var want=ld('gymstate',null);rm('gymstate');
+    if(q.get('access_token')&&want&&q.get('state')===want){
+      sv('gymtok',{v:q.get('access_token'),exp:Date.now()+(+q.get('expires_in')||3600)*1000});
+    }else if(q.get('error')){authNote=q.get('error')==='access_denied'?'Google sign-in was cancelled.':'Google sign-in failed ('+q.get('error')+').';rm('gympend')}
+    else{authNote='Google sign-in did not finish. Tap again.';rm('gympend')}
+    history.replaceState(null,'',location.pathname+location.search);
+  })();
+
+  var st={units:'metric',sex:'m'},T=null;
+  var s=ld('gymcal',null);
+  if(s){st.units=s.units||st.units;st.sex=s.sex||st.sex;['age','wt','ht','act','goal'].forEach(function(k){if(s[k]!=null)$(k).value=s[k]})}
+  function pressed(g,v){[].forEach.call($(g).children,function(b){b.setAttribute('aria-pressed',b.dataset.v===v)})}
+  function labels(){var m=st.units==='metric';$('wtl').textContent='Weight ('+(m?'kg':'lb')+')';$('htl').textContent='Height ('+(m?'cm':'in')+')'}
+  function calc(){
+    var m=st.units==='metric',age=+$('age').value,w=+$('wt').value,h=+$('ht').value;
+    if(!(age>0&&w>0&&h>0))return;
+    var kg=m?w:w*0.45359237,cm=m?h:h*2.54;
+    var bmr=10*kg+6.25*cm-5*age+(st.sex==='m'?5:-161);
+    var tdee=bmr*+$('act').value,g=+$('goal').value;
+    var kcal=Math.round(tdee*(1+g)/10)*10;
+    var pk=g<0?2.2:2.0,p=Math.round(pk*kg),f=Math.round(kcal*0.25/9);
+    var c=Math.max(0,Math.round((kcal-p*4-f*9)/4));
+    $('kcal').textContent=kcal.toLocaleString('en-US');
+    var diff=kcal-Math.round(tdee);
+    $('goalTxt').textContent=g===0?'Eat around this much to hold your current weight.':(diff>0?'About '+diff+' kcal above maintenance to build muscle.':'About '+Math.abs(diff)+' kcal below maintenance to lose fat.');
+    $('gp').textContent=p+' g';$('gc').textContent=c+' g';$('gf').textContent=f+' g';
+    var tot=p*4+c*4+f*9||1;
+    $('bp').style.width=(p*4/tot*100)+'%';$('bc').style.width=(c*4/tot*100)+'%';$('bf').style.width=(f*9/tot*100)+'%';
+    $('bmr').textContent=Math.round(bmr).toLocaleString('en-US')+' kcal';
+    $('tdee').textContent=Math.round(tdee).toLocaleString('en-US')+' kcal';
+    $('ppk').textContent=(p/kg).toFixed(1)+' g';
+    T={kcal:kcal,p:p,c:c,f:f,w:Math.round(kg*35/100)*100};renderLog();
+    sv('gymcal',{units:st.units,sex:st.sex,age:$('age').value,wt:$('wt').value,ht:$('ht').value,act:$('act').value,goal:$('goal').value});
+  }
+  $('units').addEventListener('click',function(e){
+    var v=e.target.dataset&&e.target.dataset.v;if(!v||v===st.units)return;
+    var toM=v==='metric',w=+$('wt').value,h=+$('ht').value;
+    $('wt').value=(toM?w*0.45359237:w/0.45359237).toFixed(1).replace(/\.0$/,'');
+    $('ht').value=(toM?h*2.54:h/2.54).toFixed(1).replace(/\.0$/,'');
+    st.units=v;pressed('units',v);labels();calc();
+  });
+  $('sex').addEventListener('click',function(e){var v=e.target.dataset&&e.target.dataset.v;if(!v)return;st.sex=v;pressed('sex',v);calc()});
+  ['age','wt','ht','act','goal'].forEach(function(k){$(k).addEventListener('input',calc)});
+
+  // name, kcal, protein, carbs, fat per 100 g, piece label, piece grams
+  var DEF=[
+    ['Chicken breast, cooked',165,31,0,3.6,'breast',120],['Chicken thigh, cooked',209,26,0,11],['Egg, whole',143,12.6,0.7,9.5,'egg',50],['Egg white',52,11,0.7,0.2,'egg white',33],
+    ['Beef, lean cooked',250,26,0,15],['Lamb, cooked',294,25,0,21],['Salmon, cooked',206,22,0,12],['Tuna, canned in water',116,26,0,1],['Shrimp, cooked',99,24,0.2,0.3],
+    ['Paneer',296,18,3.6,23],['Greek yogurt, plain',59,10,3.6,0.4],['Cottage cheese',98,11,3.4,4.3],['Fresh milk, full cream',61,3.2,4.8,3.3,'glass (250 ml)',250],['Cheddar cheese',403,25,1.3,33,'slice',20],
+    ['Whey protein powder',380,78,8,6,'scoop',30],['White rice, cooked',130,2.7,28,0.3,'cup',160],['Brown rice, cooked',123,2.7,26,1,'cup',195],['Oats, dry',389,16.9,66,6.9,'cup',80],
+    ['Chapati / roti',297,9,46,7,'chapati',40],['Whole wheat bread',252,12,43,3.5,'slice',30],['Pasta, cooked',158,5.8,31,0.9,'cup',140],['Potato, boiled',87,1.9,20,0.1,'potato',150],['Sweet potato, baked',90,2,21,0.2,'potato',130],
+    ['Lentils / dal, cooked',116,9,20,0.4,'bowl',200],['Chickpeas, cooked',164,8.9,27,2.6,'cup',165],['Kidney beans, cooked',127,8.7,23,0.5,'cup',175],['Hummus',166,8,14,10,'tbsp',15],
+    ['Banana',89,1.1,23,0.3,'banana',120],['Apple',52,0.3,14,0.2,'apple',180],['Orange',47,0.9,12,0.1,'orange',130],['Dates',282,2.5,75,0.4,'date',8],
+    ['Broccoli',34,2.8,7,0.4],['Spinach',23,2.9,3.6,0.4],['Tomato',18,0.9,3.9,0.2,'tomato',120],['Avocado',160,2,9,15,'avocado',150],
+    ['Almonds',579,21,22,50,'handful',28],['Peanut butter',588,25,20,50,'tbsp',16],['Olive oil',884,0,0,100,'tbsp',14],['Ghee / butter',900,0,0,100,'tbsp',13],
+    ['Fresh milk, low fat',42,3.4,5,1,'glass (250 ml)',250],['Creatine monohydrate',0,0,0,0,'scoop (5 g)',5],
+    ['Green beans, cooked',35,1.9,7.9,0.3],['Cucumber',15,0.7,3.6,0.1,'cucumber',200],['Brinjal / eggplant, cooked',35,0.8,8.6,0.2],['Carrot, raw',41,0.9,9.6,0.2,'carrot',60],
+    ['Pumpkin, cooked',20,0.7,4.9,0.1],['Cabbage',25,1.3,5.8,0.1],['Mushroom',22,3.1,3.3,0.3,'mushroom',18],
+    ['Soya meat, Lanka Soy (dry)',335,52,29,1],['Soya meat, dry',345,52,30,1,'handful',30],['Soya meat, soaked and cooked',105,16,9,0.3],
+    ['Samba rice, cooked',125,2.7,27,0.3,'plate',200],['Red rice, cooked',112,2.3,23.5,0.8,'plate',200],['Pittu',165,3.5,33,2.2,'cup',120],
+    ['String hoppers (idiyappa)',130,2.6,28,0.6,'string hopper',25],['Hopper (appa), plain',170,3.5,32,2.5,'hopper',50],['Pol roti',250,5,38,9,'roti',80],
+    ['Parippu (dhal curry)',125,6.5,13,5,'bowl',150],['Mung beans (mung ata), cooked',105,7,19,0.4,'cup',200],
+    ['Grated coconut, fresh',354,3.3,15,33.5,'tbsp',8],['Coconut milk, thick',230,2.3,6,24,'cup',240],
+    ['Papaya',43,0.5,11,0.3,'slice',150],['Pineapple',50,0.5,13,0.1,'slice',80],['Mango',60,0.8,15,0.4,'mango',200]
+  ];
+  var ADD=[['Grapes',69,0.7,18,0.2,'cup',150],['Cashew nuts',553,18,30,44,'handful',28],['Fresh yoghurt (curd), plain',61,3.5,4.7,3.3,'bowl',150],['Fish, white, cooked',105,23,0,0.9,'fillet',120]];
+  var F=ld('gymfoods2',null);
+  if(!Array.isArray(F)){F=DEF.concat(ADD);sv('gymfoods2',F)}
+  var logs=ld('gymlogs',{}),day=iso(new Date()),ed=-1;
+
+  function fillFoods(keep){
+    $('food').innerHTML=F.map(function(f,i){return '<option value="'+i+'">'+esc(f[0])+'</option>'}).join('');
+    if(keep!=null&&F[keep])$('food').value=keep;
+    fillUnits();
+  }
+  function fillUnits(){
+    var f=F[+$('food').value];if(!f){$('unit').innerHTML='';return}
+    $('unit').innerHTML='<option value="g">grams</option>'+(f[5]&&f[6]?'<option value="p">'+esc(f[5])+'</option>':'');
+    $('qty').value=100;
+  }
+  $('food').addEventListener('change',fillUnits);
+  $('unit').addEventListener('change',function(){$('qty').value=$('unit').value==='p'?1:100});
+  function saveLogs(){
+    Object.keys(logs).forEach(function(k){if(!logs[k]||!logs[k].length)delete logs[k]});
+    sv('gymlogs',logs);
+  }
+  function cur(){return logs[day]||(logs[day]=[])}
+  $('addBtn').addEventListener('click',function(){
+    var f=F[+$('food').value],q=+$('qty').value;if(!f||!(q>0))return;
+    var pc=$('unit').value==='p',g=pc?q*f[6]:q,r=g/100;
+    cur().push({m:meal,n:f[0],q:pc?q+' × '+f[5]:Math.round(q)+' g',k:f[1]*r,p:f[2]*r,c:f[3]*r,f:f[4]*r});
+    saveLogs();renderLog();
+  });
+  $('clearBtn').addEventListener('click',function(){if(!cur().length)return;if(confirm('Clear everything logged on this day?')){logs[day]=[];saveLogs();renderLog()}});
+
+  // Manage foods
+  function resetForm(){ed=-1;['cn','ck','cp','cc','cf','cl','cg'].forEach(function(i){$(i).value=''});$('custBtn').textContent='Save food'}
+  $('custBtn').addEventListener('click',function(){
+    var n=$('cn').value.trim();if(!n||$('ck').value==='')return;
+    var k=+$('ck').value;if(!(k>=0))return;
+    var row=[n,k,+$('cp').value||0,+$('cc').value||0,+$('cf').value||0];
+    var l=$('cl').value.trim(),g=+$('cg').value;
+    if(l&&g>0){row.push(l,g)}
+    var sel;
+    if(ed>=0){F[ed]=row;sel=ed}else{F.push(row);sel=F.length-1}
+    sv('gymfoods2',F);resetForm();fillFoods(sel);renderFL();
+  });
+  function renderFL(){
+    var q=$('fsearch').value.trim().toLowerCase(),h='';
+    F.forEach(function(f,i){
+      if(q&&f[0].toLowerCase().indexOf(q)<0)return;
+      h+='<li><div>'+esc(f[0])+'<br><small>'+Math.round(f[1])+' kcal · P '+f[2]+' · C '+f[3]+' · F '+f[4]+'</small></div><button type="button" class="btn ghost" data-e="'+i+'" aria-label="Edit '+esc(f[0])+'">Edit</button><button type="button" class="btn ghost" data-d="'+i+'" aria-label="Delete '+esc(f[0])+'">Delete</button></li>';
+    });
+    $('fl').innerHTML=h||'<li><small>No foods found.</small></li>';
+  }
+  $('fsearch').addEventListener('input',renderFL);
+  $('fl').addEventListener('click',function(e){
+    var d=e.target.dataset||{};
+    if(d.e!=null){
+      var f=F[+d.e];ed=+d.e;
+      $('cn').value=f[0];$('ck').value=f[1];$('cp').value=f[2];$('cc').value=f[3];$('cf').value=f[4];$('cl').value=f[5]||'';$('cg').value=f[6]||'';
+      $('custBtn').textContent='Update food';$('cn').focus();
+    }else if(d.d!=null){
+      var i=+d.d;if(!confirm('Delete '+F[i][0]+' from your food list?'))return;
+      F.splice(i,1);sv('gymfoods2',F);resetForm();fillFoods();renderFL();
+    }
+  });
+  $('resetF').addEventListener('click',function(){
+    if(!confirm('Restore the original list? Foods you added or edited will be removed from the list. Your daily logs are kept.'))return;
+    F=DEF.concat(ADD);sv('gymfoods2',F);fillFoods();renderFL();
+  });
+
+  // Dates
+  function setDay(d){day=d||iso(new Date());$('day').value=day;renderLog();renderHist()}
+  $('day').addEventListener('change',function(){if($('day').value)setDay($('day').value)});
+  $('prevD').addEventListener('click',function(){setDay(shift(day,-1))});
+  $('nextD').addEventListener('click',function(){setDay(shift(day,1))});
+  $('todayD').addEventListener('click',function(){setDay()});
+  var sub=ld('gymsub',{}),submitting=false;
+  function sig(d){var L=logs[d]||[],k=0;L.forEach(function(x){k+=x.k});return L.length+':'+Math.round(k)}
+  function subState(){
+    var el=$('subMsg');if(!el||submitting)return;
+    if(!cur().length){el.textContent='Add your meals. When you have finished all meals, tap Submit day.';return}
+    el.textContent=sub[day]===sig(day)?'Submitted ✓ '+day+'. If you add or remove food, submit again.':'Not submitted yet. Tap Submit day when all meals are logged.';
+  }
+  var water=ld('gymwater',{});
+  function renderWater(){
+    var td=iso(new Date()),v=water[td]||0,t=(T&&T.w)||2500;
+    $('wTxt').textContent='Water: '+(v/1000).toFixed(2)+' of '+(t/1000).toFixed(1)+' L';
+    $('wLeft').textContent=v>=t?'Goal reached':(t-v)+' ml left';
+    $('wBar').style.width=Math.min(100,v/t*100)+'%';
+  }
+  $('wBtns').addEventListener('click',function(e){var a=e.target.dataset&&e.target.dataset.w;if(a==null)return;var td=iso(new Date());water[td]=Math.max(0,(water[td]||0)+(+a));sv('gymwater',water);renderWater()});
+  function dsum(d){var s={k:0,p:0,c:0,f:0};(logs[d]||[]).forEach(function(x){s.k+=x.k;s.p+=x.p;s.c+=x.c;s.f+=x.f});return s}
+  function renderDash(){
+    var a=dsum(iso(new Date()));
+    var pr=T?[['Calories',a.k,T.kcal,'kcal','var(--plate)'],['Protein',a.p,T.p,'g','var(--p)'],['Carbs',a.c,T.c,'g','var(--c)'],['Fat',a.f,T.f,'g','var(--f)']]:[];
+    $('dProg').innerHTML=pr.map(function(r){var left=Math.round(r[2]-r[1]),pct=r[2]>0?Math.min(100,r[1]/r[2]*100):0;return '<div class="pr"><div class="h"><span>'+r[0]+': <strong>'+Math.round(r[1])+'</strong> of '+r[2]+' '+r[3]+'</span><span>'+(left>=0?left+' '+r[3]+' left':Math.abs(left)+' '+r[3]+' over')+'</span></div><div class="t"><i style="width:'+pct+'%;background:'+r[4]+'"></i></div></div>'}).join('');
+    var ds=Object.keys(logs).filter(function(d){return logs[d]&&logs[d].length}).sort().reverse().slice(0,14);
+    $('dashList').innerHTML=ds.length?'<li><small>Day</small><small>Calories</small><small>Protein</small></li>'+ds.map(function(d){var s=dsum(d);return '<li><span>'+d+'</span><b>'+Math.round(s.k)+'</b><b>'+Math.round(s.p)+' g</b></li>'}).join(''):'<li><small>No days logged yet.</small></li>';
+  }
+  function renderHist(){
+    renderDash();renderWater();subState();
+    var h='',t=iso(new Date());
+    for(var i=0;i<14;i++){
+      var d=shift(t,-i),L=logs[d]||[],k=0;L.forEach(function(x){k+=x.k});
+      var lab=i===0?'Today':i===1?'Yesterday':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+      h+='<li><span>'+lab+'<br><small>'+(L.length?L.length+' items':'Nothing logged')+'</small></span><button type="button" class="btn ghost" data-d="'+d+'">'+(L.length?Math.round(k)+' kcal':'Open')+'</button></li>';
+    }
+    $('hist').innerHTML=h;
+  }
+  $('hist').addEventListener('click',function(e){var d=e.target.dataset&&e.target.dataset.d;if(d){setDay(d);window.scrollTo({top:$('day').getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'})}});
+
+  function renderLog(){
+    var log=cur(),M=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snacks']],h='';
+    M.forEach(function(m){
+      var items=[],sum=0;
+      log.forEach(function(x,i){if((x.m||'snack')===m[0]){items.push([x,i]);sum+=x.k}});
+      h+='<li class="mh"><span>'+m[1]+'</span><span>'+Math.round(sum)+' kcal</span></li>';
+      h+=items.length?items.map(function(a){var x=a[0];return '<li><div>'+esc(x.n)+'<small>'+esc(x.q)+' · P '+Math.round(x.p)+' · C '+Math.round(x.c)+' · F '+Math.round(x.f)+'</small></div><span class="k">'+Math.round(x.k)+' kcal</span><button type="button" class="btn ghost" data-i="'+a[1]+'" aria-label="Remove '+esc(x.n)+'">Remove</button></li>'}).join(''):'<li class="empty">Nothing added yet.</li>';
+    });
+    $('log').innerHTML=h;
+    var s={k:0,p:0,c:0,f:0};log.forEach(function(x){s.k+=x.k;s.p+=x.p;s.c+=x.c;s.f+=x.f});
+    if(!T){$('prog').innerHTML='';return}
+    var rows=[['Calories',s.k,T.kcal,'kcal','var(--plate)'],['Protein',s.p,T.p,'g','var(--p)'],['Carbs',s.c,T.c,'g','var(--c)'],['Fat',s.f,T.f,'g','var(--f)']];
+    $('prog').innerHTML=rows.map(function(r){
+      var left=Math.round(r[2]-r[1]),pct=r[2]>0?Math.min(100,r[1]/r[2]*100):0;
+      return '<div class="pr"><div class="h"><span>'+r[0]+': <strong>'+Math.round(r[1])+'</strong> of '+r[2]+' '+r[3]+'</span><span>'+(left>=0?left+' '+r[3]+' left':Math.abs(left)+' '+r[3]+' over')+'</span></div><div class="t"><i style="width:'+pct+'%;background:'+r[4]+'"></i></div></div>'}).join('');
+    renderHist();
+  }
+  $('log').addEventListener('click',function(e){var i=e.target.dataset&&e.target.dataset.i;if(i==null)return;cur().splice(+i,1);saveLogs();renderLog()});
+
+  // ---------- Google Drive (direct Google sign-in, no server) ----------
+  var SCOPE='https://www.googleapis.com/auth/drive.file';
+  var FOLDER='Gym Calorie Tracker',NAME='gym-calories-master.xlsx';
+  var MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  var API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files';
+  var REDIR=location.origin+location.pathname.replace(/index\.html$/,'');
+  var gd=ld('gymgd',{});
+  function cid(){return ld('gymcid','')||(window.GYM_CONFIG&&GYM_CONFIG.googleClientId)||''}
+  function tok(){var t=ld('gymtok',null);return t&&t.exp>Date.now()+60000?t.v:null}
+  function dMsg(t){$('drMsg').textContent=t;if(submitting)$('subMsg').textContent=t}
+  function dShow(){
+    var el=$('drState');
+    if(!cid()){el.textContent='Not set up yet. Open Google setup below.';return}
+    el.innerHTML=(tok()?'Signed in to Google.':'Not signed in. You will be asked to sign in when you save.')+(gd.link?' <a href="'+esc(gd.link)+'" target="_blank" rel="noopener">Open my Excel file</a>':'');
+  }
+  function signIn(action,d,sg){
+    var id=cid();
+    if(!id){dMsg('Add your Google Client ID first: open Google setup below.');submitting=false;return}
+    if(location.protocol!=='https:'&&location.hostname!=='localhost'){dMsg('Google sign-in only works from the https web address of this app.');submitting=false;return}
+    sv('gympend',{a:action,d:d,s:sg,t:Date.now()});
+    var state=Math.random().toString(36).slice(2)+Date.now().toString(36);sv('gymstate',state);
+    dMsg('Opening Google sign-in…');
+    location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:id,redirect_uri:REDIR,response_type:'token',scope:SCOPE,include_granted_scopes:'true',state:state}).toString();
+  }
+  function api(url,opt){
+    opt=opt||{};var t=tok();if(!t)return Promise.reject({code:401});
+    opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});
+    return fetch(url,opt).then(function(r){
+      if(r.status===401){rm('gymtok');throw {code:401}}
+      if(!r.ok)return r.text().then(function(x){throw {code:r.status,msg:x}});
+      return r.json();
+    },function(){throw {code:0}});
+  }
+  function findOne(q){return api(API+'?q='+encodeURIComponent(q)+'&fields=files(id,webViewLink)&spaces=drive&pageSize=5').then(function(r){return r.files&&r.files[0]})}
+  function getFolder(){
+    var chk=gd.folder?api(API+'/'+gd.folder+'?fields=id,trashed').then(function(r){return r.trashed?null:r.id},function(e){if(e.code===404)return null;throw e}):Promise.resolve(null);
+    return chk.then(function(id){
+      if(id)return id;
+      return findOne("name='"+FOLDER+"' and mimeType='application/vnd.google-apps.folder' and trashed=false").then(function(f){
+        if(f)return f.id;
+        return api(API+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:FOLDER,mimeType:'application/vnd.google-apps.folder'})}).then(function(r){return r.id});
+      });
+    }).then(function(id){gd.folder=id;sv('gymgd',gd);return id});
+  }
+  function upload(folder,blob){
+    return findOne("name='"+NAME+"' and '"+folder+"' in parents and trashed=false").then(function(f){
+      if(f)return api(UP+'/'+f.id+'?uploadType=media&fields=id,webViewLink',{method:'PATCH',headers:{'Content-Type':MIME},body:blob});
+      var fd=new FormData();
+      fd.append('metadata',new Blob([JSON.stringify({name:NAME,parents:[folder],mimeType:MIME})],{type:'application/json'}));
+      fd.append('file',blob);
+      return api(UP+'?uploadType=multipart&fields=id,webViewLink',{method:'POST',body:fd});
+    });
+  }
+  function buildXlsx(){
+    var days=Object.keys(logs).filter(function(d){return logs[d]&&logs[d].length}).sort();
+    var MN={breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner',snack:'Snack'},rd=Math.round;
+    var sum=[['Date','Calories (kcal)','Protein (g)','Carbs (g)','Fat (g)','Items','Water (ml)']],det=[['Date','Meal','Food','Amount','Calories (kcal)','Protein (g)','Carbs (g)','Fat (g)']];
+    days.forEach(function(d){var s=dsum(d);sum.push([d,rd(s.k),rd(s.p),rd(s.c),rd(s.f),logs[d].length,water[d]||0]);logs[d].forEach(function(x){det.push([d,MN[x.m]||'Snack',x.n,x.q,rd(x.k),rd(x.p),rd(x.c),rd(x.f)])})});
+    var w1=XLSX.utils.aoa_to_sheet(sum),w2=XLSX.utils.aoa_to_sheet(det);
+    w1['!cols']=[{wch:12},{wch:15},{wch:12},{wch:10},{wch:9},{wch:7},{wch:11}];w2['!cols']=[{wch:12},{wch:11},{wch:32},{wch:14},{wch:15},{wch:12},{wch:10},{wch:9}];
+    var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,w1,'Daily totals');XLSX.utils.book_append_sheet(wb,w2,'Food details');
+    return {n:days.length,blob:new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:MIME})};
+  }
+  function driveSave(action,d0,s0){
+    function finish(){submitting=false;subState()}
+    if(!window.XLSX){dMsg('Excel tools did not load. Check your internet and reopen the app.');finish();return}
+    if(!Object.keys(logs).some(function(d){return logs[d]&&logs[d].length})){dMsg('Nothing is logged yet.');finish();return}
+    if(!tok()){signIn(action,d0,s0);return}
+    var x=buildXlsx();
+    dMsg('Saving to Google Drive…');
+    getFolder().then(function(folder){return upload(folder,x.blob)}).then(function(r){
+      gd.link=r.webViewLink||gd.link;sv('gymgd',gd);
+      if(action==='submit'&&d0){sub[d0]=s0;sv('gymsub',sub)}
+      dMsg('Saved '+NAME+' in your "'+FOLDER+'" Drive folder, with '+x.n+' day(s).');
+      submitting=false;dShow();subState();
+    }).catch(function(e){
+      if(e&&e.code===401){signIn(action,d0,s0);return}
+      dMsg(e&&e.code===0?'No internet connection. Your log is safe on this phone. Try again later.':e&&e.code===403?'Google Drive refused the save. Sign out of Google below and try again.':'Could not save to Google Drive. Try again in a moment.');
+      finish();
+    });
+  }
+  $('subBtn').addEventListener('click',function(){
+    if(!cur().length){$('subMsg').textContent='Nothing to submit yet. Add your meals first.';return}
+    submitting=true;$('subMsg').textContent='Submitting…';
+    driveSave('submit',day,sig(day));
+  });
+  $('drSave').addEventListener('click',function(){driveSave('save')});
+  $('drOut').addEventListener('click',function(){
+    var t=tok();rm('gymtok');
+    if(t)fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(t),{method:'POST'}).catch(function(){});
+    dShow();dMsg('Signed out of Google.');
+  });
+  $('cidIn').value=cid();
+  $('cidSave').addEventListener('click',function(){
+    var v=$('cidIn').value.trim();
+    if(v&&!/\.apps\.googleusercontent\.com$/.test(v)){$('cidMsg').textContent='That does not look right. It should end with .apps.googleusercontent.com';return}
+    if(v)sv('gymcid',v);else rm('gymcid');
+    $('cidMsg').textContent=v?'Client ID saved.':'Client ID cleared.';dShow();
+  });
+
+  // Backup and restore
+  function bkMsg(t){$('bkMsg').textContent=t}
+  $('bkBtn').addEventListener('click',function(){
+    $('bkTxt').value=JSON.stringify({app:'gym-calories',v:1,saved:new Date().toISOString(),settings:ld('gymcal',null),foods:F,logs:logs,water:water});
+    bkMsg('Backup text is ready. Tap Copy all backup text, then paste it into a note or a Google Doc.');
+  });
+  $('bkCopy').addEventListener('click',function(){
+    var ta=$('bkTxt');
+    if(!ta.value.trim()){bkMsg('Tap Back up now first, then tap Copy.');return}
+    var hand='Could not copy automatically. The text is selected: touch and hold it, then tap Copy.';
+    ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length)}catch(e){}
+    var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+    if(ok){bkMsg('Copied.');return}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(function(){bkMsg('Copied.')},function(){bkMsg(hand)})}else{bkMsg(hand)}
+  });
+  function restore(txt){
+    var o;try{o=JSON.parse(txt)}catch(e){bkMsg('That doesn’t look like a backup.');return}
+    if(!o||o.app!=='gym-calories'||!Array.isArray(o.foods)||!o.logs||typeof o.logs!=='object'){bkMsg('That doesn’t look like a backup from this app.');return}
+    if(!confirm('Replace everything on this phone with this backup?'))return;
+    F=o.foods;logs=o.logs;sv('gymfoods2',F);sv('gymlogs',logs);water=(o.water&&typeof o.water==='object')?o.water:{};sv('gymwater',water);
+    var c=o.settings;
+    if(c){sv('gymcal',c);st.units=c.units||'metric';st.sex=c.sex||'m';['age','wt','ht','act','goal'].forEach(function(k){if(c[k]!=null)$(k).value=c[k]});pressed('units',st.units);pressed('sex',st.sex);labels()}
+    resetForm();fillFoods();renderFL();calc();renderLog();bkMsg('Backup restored.');
+  }
+  $('bkFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){restore(String(r.result))};r.onerror=function(){bkMsg('Could not read that file.')};r.readAsText(f)});
+  $('bkRest').addEventListener('click',function(){var t=$('bkTxt').value.trim();if(!t){bkMsg('Paste a backup first.');return}restore(t)});
+
+  var hr=new Date().getHours(),meal=hr<11?'breakfast':hr<16?'lunch':hr<22?'dinner':'snack';
+  $('meal').addEventListener('click',function(e){var v=e.target.dataset&&e.target.dataset.v;if(!v)return;meal=v;pressed('meal',v)});
+  pressed('meal',meal);
+  fillFoods();renderFL();
+  $('day').value=day;
+  pressed('units',st.units);pressed('sex',st.sex);labels();calc();
+  dShow();
+  if(authNote)dMsg(authNote);
+
+  // Finish a save that was waiting for Google sign-in
+  var pend=ld('gympend',null);rm('gympend');
+  if(pend&&tok()&&Date.now()-pend.t<15*60000){
+    if(pend.a==='submit'){submitting=true;if(pend.d&&pend.d!==day)setDay(pend.d);$('subMsg').textContent='Submitting…'}
+    driveSave(pend.a,pend.d,pend.s);
+  }
+
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
