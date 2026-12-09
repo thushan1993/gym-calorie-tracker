@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Workout">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#4f46e5">
-<meta name="app-version" content="13">
+<meta name="app-version" content="14">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" type="image/png" href="../icon-192.png">
 <title>Gym Workout</title>
@@ -195,6 +195,53 @@ details.hc{background:var(--panel);box-shadow:var(--sh);border:0;border-radius:1
 .cv{font-weight:600;font-size:15px;min-height:22px;margin-top:4px}
 .filebtn{display:block;text-align:center;padding:14px;font-size:17px;margin:12px 0 0}
 .hl li{border-top:1px solid var(--line);padding:8px 0;font-size:14px}.hl li b{display:block;font-size:14px}
+[data-app=workout] .top{display:none}[data-app=workout] main{padding-top:14px}
+#wTabs,#wView{display:none!important}
+.wt{font:700 32px/1.1 'Barlow',system-ui,sans-serif;letter-spacing:-.01em;margin:6px 2px 14px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 20px rgba(15,23,42,.06)}
+.nav button{font:inherit;font-size:12px;font-weight:600;background:none;border:0;color:var(--muted);display:grid;justify-items:center;gap:2px;padding:4px 0;cursor:pointer;min-height:48px}
+.nav svg{width:26px;height:26px}.nav button[aria-pressed=true]{color:#4f46e5}
+:root[data-theme=dark] .nav button[aria-pressed=true]{color:#a5b4fc}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nav button[aria-pressed=true]{color:#a5b4fc}}
+#tabWork{padding-bottom:110px}
+.rest{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+.wtop{top:env(safe-area-inset-top,0px)}
+.qs{width:100%;padding:15px;font-size:17px}
+.sh2{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 10px}.sh2 b{font-size:20px}
+.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tc{font:inherit;text-align:left;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;box-shadow:var(--sh);min-height:150px}
+.tc b{font-size:16px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tc .pv2{color:var(--muted);font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.tc .ago{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:5px}.ago svg{width:15px;height:15px}
+.tc.new{border-style:dashed;align-items:center;justify-content:center;color:#4f46e5;font-weight:700;box-shadow:none;background:transparent}
+.tl{list-style:none;margin:8px 0 0;padding:0}.tl li{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.tl b{display:block;font-size:16px;line-height:1.25}.tl small{color:var(--muted);font-size:13px}
+.th56{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#fff;display:grid;place-items:center;font:700 22px 'Barlow',sans-serif;color:#4f46e5}
+span.th56{background:var(--bg)}
+.sbar{position:sticky;bottom:0;background:var(--panel);padding:12px 0 2px;display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.sbar .btn{padding:14px;font-size:17px}
+.back{font:inherit;font-weight:700;color:#4f46e5;background:none;border:0;padding:4px 0;margin:0 0 6px;cursor:pointer;font-size:15px}
+.hct{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.hst{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 2px;font-weight:600;font-size:14px}.hst span{display:flex;align-items:center;gap:5px}.hst svg{width:17px;height:17px;color:var(--muted)}
+.bst{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:2px 10px;margin-top:10px;font-size:14px}
+.bst .hd{font-weight:700;color:var(--ink);font-size:14px}.bst span{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc summary{display:block}
+.more2{font-size:13px;color:#4f46e5;font-weight:700;margin-top:8px}.hc[open] .more2{display:none}
+.pf{display:flex;align-items:center;gap:14px;margin-bottom:14px}.av{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#4338ca,#6366f1);color:#fff;display:grid;place-items:center;font:700 28px 'Barlow',sans-serif;flex:none}
+.pf b{font-size:20px;display:block}.pf small{color:var(--muted);font-size:14px}.pf button{font:inherit;font-size:13px;color:#4f46e5;background:none;border:0;padding:0;cursor:pointer;font-weight:600}
+.wk svg{width:100%;height:auto;display:block;margin-top:8px}
+.gl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--muted);font-weight:600}
+.gl .chips{margin:0}.gl .chips button{min-width:44px;padding:6px 10px}
+.flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.flt select{padding:9px 10px;font-weight:600;font-size:15px}
+.lt{font-weight:700;color:var(--muted);font-size:14px;margin:16px 4px 2px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.exr2{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;cursor:pointer}
+.exr2 b{display:block;font-size:16px;line-height:1.25}.exr2 small{color:var(--muted);font-size:13px}.exr2 .bv{font-weight:700;font-size:14px;white-space:nowrap}
+.seg.th button{padding:9px 4px}
+.dk{}
+:root[data-theme=dark] :is(.back,.more2,.tc.new,.pf button,.rdiv .rv,.rdiv button,a){color:#a5b4fc}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.back,.more2,.tc.new,.pf button,.rdiv .rv,.rdiv button,a){color:#a5b4fc}}
+.wtop{cursor:pointer}
+html:not([data-app=workout]) .nav{display:none!important}
 </style>
 </head>
 <body>
@@ -361,6 +408,8 @@ details.hc{background:var(--panel);box-shadow:var(--sh);border:0;border-radius:1
   <div class="seg wview" id="wView" role="group" aria-label="Workout view"><button type="button" data-v="train" aria-pressed="true">Train</button><button type="button" data-v="hist" aria-pressed="false">History</button><button type="button" data-v="exs" aria-pressed="false">Exercises</button></div>
     <div class="wtop" id="wTop" hidden><span id="wTopL">Workout time</span><b id="wTopT">0:00</b></div>
   <div id="wTrain">
+  <div id="wHome"></div>
+  <div id="wRun" hidden>
     <div class="wtabs" id="wTabs" role="group" aria-label="Workout"></div>
     <section class="panel" style="margin-top:12px" aria-live="polite">
       <div id="wHead"></div>
@@ -399,6 +448,8 @@ details.hc{background:var(--panel);box-shadow:var(--sh);border:0;border-radius:1
       <p class="note">Exercise pictures: free-exercise-db (public domain).</p>
     </details>
   </div>
+  </div>
+  <div id="wProf" hidden><div id="pTop"></div><div id="pMore"></div></div>
   <div id="wHist" hidden>
     <div id="hTop"></div>
     <div id="hList"></div>
@@ -411,11 +462,22 @@ details.hc{background:var(--panel);box-shadow:var(--sh);border:0;border-radius:1
     </div>
   </div>
   <div id="wExs" hidden>
-    <input id="exQ" type="search" placeholder="Search exercises" aria-label="Search exercises">
+    <h1 class="wt">Exercises</h1>
+    <input id="exQ" type="search" placeholder="Search" aria-label="Search exercises">
+    <div class="flt"><select id="exBP" aria-label="Body part"></select><select id="exCat" aria-label="Type"></select></div>
     <div id="exList"></div>
   </div>
   </div>
 
+  <nav class="nav" id="nav" aria-label="Sections">
+    <button type="button" data-v="prof" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</button>
+    <button type="button" data-v="hist" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
+    <button type="button" data-v="train" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Workout</button>
+    <button type="button" data-v="exs" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>Exercises</button>
+  </nav>
+  <div id="tplBox" class="sheet" hidden role="dialog" aria-label="Workout">
+    <div class="sheet-in" id="tplIn"></div>
+  </div>
   <div id="picBox" class="sheet" hidden role="dialog" aria-label="Choose a picture">
     <div class="sheet-in">
       <div class="wh"><b id="picTitle">Choose a picture</b><button type="button" class="btn ghost" id="picClose">Close</button></div>
@@ -893,10 +955,10 @@ details.hc{background:var(--panel);box-shadow:var(--sh);border:0;border-radius:1
     $('wEditBtn').textContent=wEdit?'Done editing':'Edit plan';
     $('wPlanEdit').hidden=!wEdit;
     var p=plan();
-    if(!p){$('wHead').innerHTML='<p class="rest-day">Rest day today. Pick a workout above if you are training.</p>';$('wList').innerHTML='';$('wFoot').hidden=true;return}
+    if(!p&&WK&&tMode==='run'){tMode='home';showTrain();return}if(!p){$('wHead').innerHTML='<p class="rest-day">Rest day today. Pick a workout above if you are training.</p>';$('wList').innerHTML='';$('wFoot').hidden=true;return}
     var s=session(false),td=iso(new Date());
     var done=0,tot=0;s.ex.forEach(function(e){e.sets.forEach(function(x){tot++;if(x.d)done++})});
-    $('wHead').innerHTML='<div class="wh"><b>'+esc(p.name)+'</b><span>'+done+' of '+tot+' sets done</span></div>'+(s.start?'':'<button type="button" class="btn" id="wStart" style="width:100%;padding:14px;font-size:18px;margin-top:10px">▶ Start workout</button>')+'<div class="t"><i style="width:'+(tot?done/tot*100:0)+'%;background:#10b981"></i></div>';
+    $('wHead').innerHTML=(WK?'<button type="button" class="back" id="wBack">‹ All workouts</button>':'')+'<div class="wh"><b>'+esc(p.name)+'</b><span>'+done+' of '+tot+' sets done</span></div>'+(s.start?'':'<button type="button" class="btn" id="wStart" style="width:100%;padding:14px;font-size:18px;margin-top:10px">▶ Start workout</button>')+'<div class="t"><i style="width:'+(tot?done/tot*100:0)+'%;background:#10b981"></i></div>';
     if(wEdit){
       $('wpName').value=p.name;
       $('wpDays').innerHTML=DAYN.map(function(n,i){return '<button type="button" data-d="'+i+'" aria-pressed="'+((p.days||[]).indexOf(i)>=0)+'">'+n+'</button>'}).join('');
@@ -1035,7 +1097,7 @@ details.hc{background:var(--panel);box-shadow:var(--sh);border:0;border-radius:1
   function tickClock(){
     var bar=$('wTop');if(!bar)return;
     var s=wPid&&!$('tabWork').hidden&&wlog[wKey()];
-    if(!s||!s.start){bar.hidden=true;return}
+    if(!s||!s.start||(WK&&s.fin&&!(wView==='train'&&tMode==='run'))){bar.hidden=true;return}
     bar.hidden=false;var end=s.fin?Date.parse(s.fin):Date.now();
     $('wTopT').textContent=mmss((end-s.start)/1000);
     $('wTopL').textContent=s.fin?'Workout finished':'Workout time';
@@ -1174,22 +1236,6 @@ details.hc{background:var(--panel);box-shadow:var(--sh);border:0;border-radius:1
   function fmtD(d,o){return new Date(d+'T12:00:00').toLocaleDateString('en-GB',o||{weekday:'short',day:'numeric',month:'short'})}
   function fmtDur(m){return m==null?'':m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+' min'}
   function num0(v){return Math.round(v).toLocaleString('en-GB')}
-  function renderWH(){
-    var A=H().all,now=new Date(),wk=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7))),mo=iso(now).slice(0,7);
-    $('impH').textContent=hist.length?'Load a newer Strong file':'Bring in your Strong history';
-    $('impP').innerHTML=hist.length?'You have '+hist.length+' workouts from Strong here. If you export again from Strong, pick the new file and it replaces the old Strong history. Workouts you did in this app stay.':'Pick the file <b>strong_workouts.csv</b> (the same file you exported from the Strong app). All your past workouts, weights and records come into this app.';
-    if(!A.length){$('hTop').innerHTML='';$('hList').innerHTML='<p class="note">No workouts yet.</p>';return}
-    $('hTop').innerHTML='<div class="panel"><div class="wh"><b>Your workouts</b><span>since '+fmtD(A[0].d,{day:'numeric',month:'short',year:'numeric'})+'</span></div><div class="hs"><div><b>'+A.length+'</b><small>All</small></div><div><b>'+A.filter(function(s){return s.d.slice(0,7)===mo}).length+'</b><small>This month</small></div><div><b>'+A.filter(function(s){return s.d>=wk}).length+'</b><small>This week</small></div></div></div>';
-    var L=A.slice().reverse(),h='',lastM='';
-    L.slice(0,hShow).forEach(function(s){
-      var m=fmtD(s.d,{month:'long',year:'numeric'});if(m!==lastM){h+='<h3 class="mh2">'+esc(m)+'</h3>';lastM=m}
-      h+='<details class="hc" data-id="'+esc(s.id)+'"><summary><span><b>'+esc(s.name)+'</b><small>'+fmtD(s.d)+(s.dur?' · '+fmtDur(s.dur):'')+' · '+s.ex.length+' exercises · '+num0(s.vol)+' kg'+(s.prs?'<span class="prb">'+s.prs+' PR'+(s.prs>1?'s':'')+'</span>':'')+'</small></span><span class="ar" aria-hidden="true">›</span></summary>'+
-        s.ex.map(function(e){return '<div class="hx"><b>'+esc(e.n)+'</b>'+e.prs.map(function(p){return '<span class="prb">'+esc(p)+'</span>'}).join('')+(e.note?'<p class="nt">'+esc(e.note)+'</p>':'')+'<ol>'+e.sets.map(function(x){return '<li>'+esc(fmtSet(x))+'</li>'}).join('')+'</ol></div>'}).join('')+
-        '<div class="eb"><button type="button" class="btn ghost" data-a="hdel">Delete this workout</button></div></details>';
-    });
-    if(L.length>hShow)h+='<button type="button" class="btn ghost" id="hMore" style="width:100%;margin-top:12px;padding:12px;font-size:15px">Show older workouts ('+(L.length-hShow)+' more)</button>';
-    $('hList').innerHTML=h;
-  }
   $('hList').addEventListener('click',function(e){
     if(e.target.id==='hMore'){hShow+=20;renderWH();return}
     var b=e.target.closest('button[data-a="hdel"]');if(!b)return;
@@ -1242,13 +1288,6 @@ details.hc{background:var(--panel);box-shadow:var(--sh);border:0;border-radius:1
     r.readAsText(f);
   });
   // Exercises list and one exercise's records, chart and history
-  function renderExs(){
-    var E=H().ex,q=$('exQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    var names=Object.keys(E).filter(function(n){var l=n.toLowerCase();return q.every(function(w){return l.indexOf(w)>=0})});
-    names.sort(function(a,b){var x=E[a][E[a].length-1].dt,y=E[b][E[b].length-1].dt;return x<y?1:x>y?-1:0});
-    $('exList').innerHTML=names.map(function(n){var L=E[n],bw=0,bs=0,br=0;L.forEach(function(r){if(r.m.w>bw)bw=r.m.w;if(r.m.sec>bs)bs=r.m.sec;if(r.m.r>br)br=r.m.r});
-      return '<button type="button" class="exr" data-n="'+esc(n)+'"><span><b>'+esc(n)+'</b><small>'+L.length+' time'+(L.length>1?'s':'')+' · last '+fmtD(L[L.length-1].d,{day:'numeric',month:'short'})+'</small></span><span class="bv">'+(bw?kg(bw)+' kg':bs?mmss(bs):br+' reps')+' ›</span></button>'}).join('')||'<p class="note">'+(Object.keys(E).length?'Nothing found.':'No exercises yet. Go to History and bring in your Strong file.')+'</p>';
-  }
   $('exQ').addEventListener('input',renderExs);
   $('exList').addEventListener('click',function(e){var b=e.target.closest('.exr');if(b)openEx(b.dataset.n)});
   var METS={w:['Heaviest weight','kg'],orm:['Best 1-rep max (estimate)','kg'],vol:['Total kg lifted','kg'],r:['Most reps','reps'],sec:['Longest time','']};
@@ -1294,9 +1333,136 @@ details.hc{background:var(--panel);box-shadow:var(--sh);border:0;border-radius:1
     if(b.dataset.a==='exc'){$('exBox').hidden=true;return}
     if(b.dataset.m){exMet=b.dataset.m;drawEx()}
   });
-  function setView(v){wView=v;pressed('wView',v);$('wTrain').hidden=v!=='train';$('wHist').hidden=v!=='hist';$('wExs').hidden=v!=='exs';
-    if(v==='train')renderW();else if(v==='hist')renderWH();else renderExs();window.scrollTo(0,0)}
-  $('wView').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setView(b.dataset.v)});
+  // ---------- New layout: bottom menu, workout cards, profile ----------
+  var tMode='home',IC={
+    clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    kg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 9h10l3 11H4z"/><circle cx="12" cy="6" r="2.5"/></svg>',
+    cup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/></svg>'};
+  function ago(dt){if(!dt)return 'Not done yet';var t=new Date(dt.replace(' ','T')).getTime(),m=(Date.now()-t)/60000;
+    if(m<60)return 'Just now';var h=m/60;if(h<24)return Math.floor(h)+' hour'+(h>=2?'s':'')+' ago';var d=Math.floor(h/24);if(d<7)return d+' day'+(d>1?'s':'')+' ago';var w=Math.floor(d/7);if(d<60)return w+' week'+(w>1?'s':'')+' ago';return Math.floor(d/30)+' months ago'}
+  function lastDone(p){var A=H().all;for(var i=A.length-1;i>=0;i--){var s=A[i];if(s.src==='app'?s.key.split('|')[1]===p.id:catOf(s.name)===p.id)return s.dt}return null}
+  var PICC={};
+  function imgOf(n){if(PICC[n]!=null)return PICC[n];var v='';plans.forEach(function(p){p.ex.forEach(function(e){if(e.n===n&&e.img)v=e.img})});if(!v)v=guessPic(n);PICC[n]=v;return v}
+  function bodyOf(n){var v='';plans.forEach(function(p){p.ex.forEach(function(e){if(e.n===n&&e.m)v=e.m})});return v||muscleOf(n)||'Other'}
+  function catOfEx(n){n=n.toLowerCase();if(/machine|smith|leg press/.test(n))return 'Machine';if(/cable|pulldown|crossover|face pull|pushdown/.test(n))return 'Cable';if(/dumbbell/.test(n))return 'Dumbbell';if(/barbell/.test(n))return 'Barbell';if(/run|treadmill|bike|cycl|walk/.test(n))return 'Cardio';return 'Body weight / other'}
+  function th56(n,img){img=img==null?imgOf(n):img;var l=esc((n||'?').charAt(0).toUpperCase());return img?'<img class="th56" loading="lazy" src="'+picUrl(img,0)+'" alt="" data-l="'+l+'">':'<span class="th56">'+l+'</span>'}
+  document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&t.classList.contains('th56')){var sp=document.createElement('span');sp.className='th56';sp.textContent=t.dataset.l||'?';t.replaceWith(sp)}},true);
+  function showTrain(){
+    if(tMode==='run'&&!plan())tMode='home';
+    $('wHome').hidden=tMode!=='home';$('wRun').hidden=tMode!=='run';
+    if(tMode==='home')renderHome();else renderW();
+  }
+  function renderHome(){
+    var T=plans.filter(function(p){return p.id!=='quick'});
+    $('wHome').innerHTML='<h1 class="wt">Start a workout</h1><button type="button" class="btn qs" id="qStart">+ Quick start (empty workout)</button>'+
+      '<div class="sh2"><b>My workouts ('+T.length+')</b></div><div class="tg">'+
+      T.map(function(p){return '<button type="button" class="tc" data-p="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><span class="pv2">'+esc(p.ex.map(function(e){return e.n}).join(', ')||'No exercises yet')+'</span><span class="ago">'+IC.clock+esc(ago(lastDone(p)))+'</span></button>'}).join('')+
+      '<button type="button" class="tc new" id="tNew">+ New workout</button></div>';
+  }
+  function openTpl(id){
+    var p=plans.filter(function(x){return x.id===id})[0];if(!p)return;
+    $('tplIn').innerHTML='<div class="wh"><b style="font-size:19px">'+esc(p.name)+'</b><button type="button" class="btn ghost" data-a="x">Close</button></div><small style="color:var(--muted)">Last done: '+esc(ago(lastDone(p)))+'</small>'+
+      '<ul class="tl">'+p.ex.map(function(e){return '<li>'+th56(e.n,e.img)+'<span><b>'+e.sets.length+' × '+esc(e.n)+'</b><small>'+esc(e.m||bodyOf(e.n))+'</small></span></li>'}).join('')+'</ul>'+
+      (p.ex.length?'':'<p class="note">No exercises yet. Tap Edit to add some.</p>')+
+      '<div class="sbar"><button type="button" class="btn ghost" data-a="edit" data-p="'+esc(id)+'" style="font-size:16px">Edit</button><button type="button" class="btn" data-a="go" data-p="'+esc(id)+'">▶ Start workout</button></div>';
+    $('tplBox').hidden=false;
+  }
+  function runPlan(id,start,edit){
+    wPid=id;wEdit=!!edit;tMode='run';$('tplBox').hidden=true;
+    if(start){var s=touch();if(!s.start){s.start=Date.now();delete s.fin}s.keep=true;saveW()}
+    showTrain();tickClock();window.scrollTo(0,0);
+  }
+  $('wHome').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.id==='qStart'){var q=plans.filter(function(x){return x.id==='quick'})[0];
+      if(!q){q={id:'quick',name:'Quick workout',days:[],ex:[]};plans.push(q)}
+      if(!wlog[iso(new Date())+'|quick'])q.ex=[];savePlans();runPlan('quick',true,false);openLib('add',-1);return}
+    if(b.id==='tNew'){var id='p'+Date.now();plans.push({id:id,name:'New workout',days:[],ex:[]});savePlans();runPlan(id,false,true);$('wpName').focus();return}
+    if(b.dataset.p)openTpl(b.dataset.p);
+  });
+  $('tplBox').addEventListener('click',function(e){
+    if(e.target===$('tplBox')){$('tplBox').hidden=true;return}
+    var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.a==='x')$('tplBox').hidden=true;
+    else if(b.dataset.a==='go')runPlan(b.dataset.p,true,false);
+    else if(b.dataset.a==='edit')runPlan(b.dataset.p,false,true);
+  });
+  document.addEventListener('click',function(e){if(e.target&&e.target.id==='wBack'){wEdit=false;$('picBox').hidden=true;tMode='home';showTrain();window.scrollTo(0,0)}});
+  // History cards: summary with best sets, tap for every set
+  function bestSet(e){var b=null,bo=-1;e.sets.forEach(function(x){var o=orm(x)||(x.sec||0)/1000||x.r/10000;if(o>bo){bo=o;b=x}});return b}
+  function renderWH(){
+    var A=H().all;
+    $('impH').textContent=hist.length?'Load a newer Strong file':'Bring in your Strong history';
+    $('impP').innerHTML=hist.length?'You have '+hist.length+' workouts from Strong here. If you export again from Strong, pick the new file and it replaces the old Strong history. Workouts you did in this app stay.':'Pick the file <b>strong_workouts.csv</b> (the same file you exported from the Strong app). All your past workouts, weights and records come into this app.';
+    $('hTop').innerHTML='<h1 class="wt">History</h1>';
+    if(!A.length){$('hList').innerHTML='<p class="note">No workouts yet. You can bring in your Strong history in Profile.</p>';return}
+    var L=A.slice().reverse(),h='',lastM='';
+    L.slice(0,hShow).forEach(function(s){
+      var m=fmtD(s.d,{month:'long',year:'numeric'});if(m!==lastM){h+='<h3 class="mh2">'+esc(m)+'</h3>';lastM=m}
+      h+='<details class="hc" data-id="'+esc(s.id)+'"><summary><div class="hct"><b>'+esc(s.name)+'</b></div><small>'+fmtD(s.d,{weekday:'long',day:'numeric',month:'short'})+'</small>'+
+        '<div class="hst">'+(s.dur?'<span>'+IC.clock+fmtDur(s.dur)+'</span>':'')+'<span>'+IC.kg+num0(s.vol)+' kg</span><span>'+IC.cup+s.prs+' PR'+(s.prs===1?'':'s')+'</span></div>'+
+        '<div class="bst"><span class="hd">Exercise</span><span class="hd">Best set</span>'+s.ex.map(function(e){return '<span>'+e.sets.length+' × '+esc(e.n)+'</span><span>'+esc(fmtSet(bestSet(e)))+(e.prs.length?' <span class="prb">PR</span>':'')+'</span>'}).join('')+'</div><div class="more2">Tap to see every set</div></summary>'+
+        s.ex.map(function(e){return '<div class="hx"><b>'+esc(e.n)+'</b>'+e.prs.map(function(p){return '<span class="prb">'+esc(p)+'</span>'}).join('')+(e.note?'<p class="nt">'+esc(e.note)+'</p>':'')+'<ol>'+e.sets.map(function(x){return '<li>'+esc(fmtSet(x))+'</li>'}).join('')+'</ol></div>'}).join('')+
+        '<div class="eb"><button type="button" class="btn ghost" data-a="hdel">Delete this workout</button></div></details>';
+    });
+    if(L.length>hShow)h+='<button type="button" class="btn ghost" id="hMore" style="width:100%;margin-top:12px;padding:12px;font-size:15px">Show older workouts ('+(L.length-hShow)+' more)</button>';
+    $('hList').innerHTML=h;
+  }
+  // Exercises: A to Z with pictures and filters
+  function renderExs(){
+    var E=H().ex,set={};Object.keys(E).forEach(function(n){set[n]=1});plans.forEach(function(p){p.ex.forEach(function(e){set[e.n]=1})});
+    var all=Object.keys(set),bp=$('exBP').value,ct=$('exCat').value,q=$('exQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var bps={},cts={};all.forEach(function(n){bps[bodyOf(n)]=1;cts[catOfEx(n)]=1});
+    function opts(id,o,first){var cur=$(id).value;$(id).innerHTML='<option value="">'+first+'</option>'+Object.keys(o).sort().map(function(k){return '<option'+(k===cur?' selected':'')+'>'+esc(k)+'</option>'}).join('')}
+    opts('exBP',bps,'Any body part');opts('exCat',cts,'Any type');
+    var names=all.filter(function(n){var l=n.toLowerCase();return (!bp||bodyOf(n)===bp)&&(!ct||catOfEx(n)===ct)&&q.every(function(w){return l.indexOf(w)>=0})}).sort(function(a,b){return a.localeCompare(b)});
+    var h='',lt='';
+    names.forEach(function(n){var L=E[n]||[],bw=0,bs=0,br=0;L.forEach(function(r){if(r.m.w>bw)bw=r.m.w;if(r.m.sec>bs)bs=r.m.sec;if(r.m.r>br)br=r.m.r});
+      var c=n.charAt(0).toUpperCase();if(c!==lt){h+='<div class="lt">'+esc(c)+'</div>';lt=c}
+      h+='<button type="button" class="exr2" data-n="'+esc(n)+'">'+th56(n)+'<span><b>'+esc(n)+'</b><small>'+esc(bodyOf(n))+' · '+esc(catOfEx(n))+'</small></span><span class="bv">'+(bw?kg(bw)+' kg':bs?mmss(bs):br?br+' reps':'')+'</span></button>'});
+    $('exList').innerHTML=h||'<p class="note">'+(all.length?'Nothing found.':'No exercises yet. Bring in your Strong history in Profile.')+'</p>';
+  }
+  ['exBP','exCat'].forEach(function(id){$(id).addEventListener('change',renderExs)});
+  // Profile: workouts per week with a goal line
+  var goal=+ld('gymgoal',3)||3;
+  function weekStart(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+  function renderProf(){
+    var A=H().all,nm=ld('gymname','')||'Me',W=[],ws=weekStart(new Date());
+    for(var i=7;i>=0;i--){var a=new Date(ws);a.setDate(a.getDate()-7*i);var b=new Date(a);b.setDate(b.getDate()+7);var s1=iso(a),s2=iso(b);W.push({d:a,n:A.filter(function(s){return s.d>=s1&&s.d<s2}).length})}
+    var streak=0;for(var j=W.length-2;j>=0;j--){if(W[j].n>=goal)streak++;else break}if(W[W.length-1].n>=goal)streak++;
+    var mx=Math.max(goal+1,5,Math.max.apply(null,W.map(function(w){return w.n})));
+    var V=340,Hh=180,l=8,r=26,t=10,bt=26,bw=(V-l-r)/W.length,Y=function(v){return t+(Hh-t-bt)*(1-v/mx)};
+    var sv2='<svg viewBox="0 0 '+V+' '+Hh+'" role="img" aria-label="Workouts per week, last 8 weeks">';
+    [0,mx].forEach(function(v){sv2+='<line x1="'+l+'" x2="'+(V-r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(V-r+6)+'" y="'+(Y(v)+4)+'" font-size="11" fill="var(--muted)">'+v+'</text>'});
+    W.forEach(function(w,i){var x=l+i*bw+bw*.22,wd=bw*.56,y=Y(w.n),cur=i===W.length-1,lab='Week of '+w.d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+': '+w.n+' workout'+(w.n===1?'':'s');
+      if(w.n)sv2+='<path d="M'+x.toFixed(1)+' '+Y(0)+'V'+(y+4).toFixed(1)+'q0 -4 4 -4h'+(wd-8).toFixed(1)+'q4 0 4 4V'+Y(0)+'z" fill="#4f46e5" opacity="'+(w.n>=goal?1:.5)+'"/>';
+      sv2+='<rect class="hit" x="'+(l+i*bw)+'" y="'+t+'" width="'+bw+'" height="'+(Hh-t-bt)+'" fill="transparent" data-l="'+esc(lab)+'"><title>'+esc(lab)+'</title></rect>';
+      sv2+='<text x="'+(x+wd/2).toFixed(1)+'" y="'+(Hh-8)+'" font-size="11" text-anchor="middle" fill="'+(cur?'var(--ink)':'var(--muted)')+'">'+w.d.getDate()+'/'+(w.d.getMonth()+1)+'</text>'});
+    sv2+='<line x1="'+l+'" x2="'+(V-r)+'" y1="'+Y(goal)+'" y2="'+Y(goal)+'" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4"/><text x="'+(V-r+6)+'" y="'+(Y(goal)+4)+'" font-size="11" font-weight="700" fill="#d97706">'+goal+'</text></svg>';
+    var th=ld('gymtheme','');
+    $('pTop').innerHTML='<h1 class="wt">Profile</h1><div class="pf"><div class="av">'+esc(nm.charAt(0).toUpperCase())+'</div><div><b>'+esc(nm)+'</b><small>'+A.length+' workouts</small><br><button type="button" id="pName">Change name</button></div></div>'+
+      '<div class="panel wk"><div class="wh"><b>Workouts per week</b><span>last 8 weeks</span></div><div class="hs"><div><b>'+W[W.length-1].n+' / '+goal+'</b><small>This week</small></div><div><b>'+streak+'</b><small>Weeks in a row on goal</small></div><div><b>'+A.length+'</b><small>All time</small></div></div>'+sv2+
+      '<p class="cv" id="pCv">Tap a bar to see the number.</p><div class="gl">Weekly goal:<div class="chips" id="pGoal">'+[2,3,4,5,6].map(function(g){return '<button type="button" data-g="'+g+'" aria-pressed="'+(g===goal)+'">'+g+'</button>'}).join('')+'</div></div></div>'+
+      '<div class="panel" style="margin-top:14px"><div class="wh"><b>Look</b></div><div class="seg th" id="pTheme"><button type="button" data-v="" aria-pressed="'+(th==='')+'">Auto</button><button type="button" data-v="light" aria-pressed="'+(th==='light')+'">Light</button><button type="button" data-v="dark" aria-pressed="'+(th==='dark')+'">Dark</button></div></div>';
+  }
+  function applyTheme(){var th=ld('gymtheme','');if(th)document.documentElement.setAttribute('data-theme',th);else document.documentElement.removeAttribute('data-theme')}
+  if(WK)applyTheme();
+  $('wProf').addEventListener('click',function(e){
+    var c=e.target.closest('rect.hit');if(c){$('pCv').textContent=c.dataset.l;return}
+    var b=e.target.closest('button');if(!b)return;
+    if(b.id==='pName'){var v=prompt('Your name',ld('gymname',''));if(v!=null){sv('gymname',v.trim());renderProf()}return}
+    if(b.dataset.g){goal=+b.dataset.g;sv('gymgoal',goal);renderProf();return}
+    if(b.closest('#pTheme')){sv('gymtheme',b.dataset.v);applyTheme();renderProf()}
+  });
+  function setView(v){wView=v;pressed('nav',v);$('wTrain').hidden=v!=='train';$('wHist').hidden=v!=='hist';$('wExs').hidden=v!=='exs';$('wProf').hidden=v!=='prof';
+    if(v==='train')showTrain();else if(v==='hist')renderWH();else if(v==='exs')renderExs();else renderProf();window.scrollTo(0,0)}
+  $('nav').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setView(b.dataset.v)});
+  $('wTop').addEventListener('click',function(){if(WK&&wView!=='train'){tMode='run';setView('train')}});
+  function initNav(){
+    var td=iso(new Date()),act=plans.filter(function(p){var s=wlog[td+'|'+p.id];return s&&s.start&&!s.fin})[0];
+    if(act){wPid=act.id;tMode='run'}else tMode='home';
+    setView('train');
+  }
   function newPRs(){HC=null;var k=wKey(),s=H().all.filter(function(x){return x.key===k})[0],out=[];
     if(s)s.ex.forEach(function(e){e.prs.forEach(function(p){out.push(e.n+': '+p)})});return out}
   // Tabs
@@ -1339,8 +1505,9 @@ details.hc{background:var(--panel);box-shadow:var(--sh);border:0;border-radius:1
     if(pend.a==='submit'){submitting=true;if(pend.d&&pend.d!==day)setDay(pend.d);$('subMsg').textContent='Submitting…'}
     driveSave(pend.a,pend.d,pend.s);
   }
-  if(WK){$('wTrain').appendChild(document.querySelector('section.more'));$('drNote').innerHTML='Tap Finish workout (or Save to Drive). The app keeps one Excel file, <b>gym-workouts-master.xlsx</b>, in your <b>Gym Calorie Tracker</b> Drive folder, with every set you ticked.'}
+  if(WK){$('pMore').appendChild($('impBox'));$('pMore').appendChild(document.querySelector('section.more'));$('drNote').innerHTML='Tap Finish workout (or Save to Drive). The app keeps one Excel file, <b>gym-workouts-master.xlsx</b>, in your <b>Gym Calorie Tracker</b> Drive folder, with every set you ticked.'}
   showTab(WK?'work':'food');
+  if(WK)initNav();
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js').catch(function(){});
 })();
 </script>
