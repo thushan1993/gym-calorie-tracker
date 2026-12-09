@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Workout">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#4f46e5">
-<meta name="app-version" content="12">
+<meta name="app-version" content="13">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" type="image/png" href="../icon-192.png">
 <title>Gym Workout</title>
@@ -386,6 +386,7 @@ details.hc{background:var(--panel);box-shadow:var(--sh);border:0;border-radius:1
     <div id="wList"></div>
     <div id="wFoot" class="panel" style="margin-top:14px">
       <button type="button" class="btn" id="wFinish" style="width:100%;padding:14px;font-size:17px">Finish workout</button>
+      <button type="button" class="btn ghost" id="wReset" style="width:100%;margin-top:10px;padding:12px;font-size:15px">↺ Reset this workout</button>
       <p class="note" id="wMsg" aria-live="polite" style="margin-top:8px">Tap ✓ after each set. Your numbers save as you go, and next time they show under Previous.</p>
     </div>
     <details>
@@ -1089,6 +1090,13 @@ details.hc{background:var(--panel);box-shadow:var(--sh);border:0;border-radius:1
     saveW();clearInterval(restT);$('rest').hidden=true;renderW();
     $('wMsg').textContent='Workout saved: '+done+' set(s) done'+(skipped?', '+skipped+' exercise(s) skipped':'')+'.'+(function(){var r=newPRs();return r.length?' New records: '+r.join('; ')+'!':''})()+(cid()?' Sending to Google Drive…':'');
     if(cid())driveSave('save');
+  });
+  $('wReset').addEventListener('click',function(){
+    var k=wKey(),s=wlog[k];
+    if(!s||!(s.start||s.ex.some(function(e){return e.skip||e.sets.some(function(x){return x.d})}))){$('wMsg').textContent='Nothing to reset. This workout has not started yet.';return}
+    if(!confirm('Reset this workout?\n\nAll ticks and the clock for today go back to zero. Your plan and your past workouts stay.'))return;
+    delete wlog[k];sv('gymwlog',wlog);HC=null;clearInterval(restT);$('rest').hidden=true;
+    renderW();tickClock();window.scrollTo(0,0);$('wMsg').textContent='Workout reset. Tap Start workout when you are ready.';
   });
   function workoutRows(){
     var rows=[['Date','Workout','Exercise','Set','kg','Reps','Seconds','Volume (kg)','From']];
