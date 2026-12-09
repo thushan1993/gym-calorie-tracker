@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en" data-app="workout">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Workout">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#4f46e5">
+<meta name="app-version" content="12">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<title>Gym Workout</title>
+<script src="../config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+#tabs{display:none!important}[data-app=workout] #tabFood,[data-app=workout] .fo{display:none!important}
+:root{--bg:#e9ebed;--panel:#f6f7f8;--ink:#1a1e23;--muted:#5d6670;--line:#cfd3d8;--plate:#d4283c;--p:#d4283c;--c:#2b2f36;--f:#b88a1e;--on-plate:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171b;--panel:#1d2126;--ink:#eef0f2;--muted:#9aa3ad;--line:#343a42;--plate:#ef4458;--p:#ef4458;--c:#8d97a3;--f:#e0b23c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171b;--panel:#1d2126;--ink:#eef0f2;--muted:#9aa3ad;--line:#343a42;--plate:#ef4458;--p:#ef4458;--c:#8d97a3;--f:#e0b23c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 'Barlow',system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 48px}
+h1{font:700 clamp(34px,7vw,56px)/1 'Barlow Condensed',Impact,sans-serif;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 24px;max-width:52ch}
+.grid{display:grid;gap:18px;grid-template-columns:1fr}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr;align-items:start}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+label,.lbl{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--plate);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-weight:600;padding:9px;border:0;background:var(--bg);color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.target{background:var(--plate);color:var(--on-plate);border-radius:10px;padding:22px 20px}
+.target .n{font:700 clamp(64px,16vw,96px)/.95 'Barlow Condensed',Impact,sans-serif}
+.target .u{font:600 20px 'Barlow Condensed',sans-serif;margin-left:6px}
+.target p{margin:6px 0 0;opacity:.92}
+.bar{display:flex;height:16px;border-radius:4px;overflow:hidden;margin:18px 0 12px;background:var(--line)}
+.bar span{display:block;height:100%;transition:width .25s}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.m{border-left:5px solid var(--line);padding-left:10px}
+.m b{display:block;font:700 30px/1.1 'Barlow Condensed',sans-serif}
+.m small{color:var(--muted)}
+.facts{margin:16px 0 0;padding:0;list-style:none;color:var(--muted);font-size:14px}
+.facts li{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0}
+.facts strong{color:var(--ink)}
+.note{color:var(--muted);font-size:13px;margin-top:18px}
+h2{font:700 28px/1.1 'Barlow Condensed',Impact,sans-serif;margin:0 0 4px}
+.add{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-top:12px}
+.add .wide{grid-column:1/-1}
+@media(min-width:760px){.add.a4{grid-template-columns:2fr 1fr 1fr auto}.add.a4 .wide{grid-column:auto}}
+.btn{font:inherit;font-weight:600;border:0;border-radius:6px;padding:10px 18px;background:var(--plate);color:var(--on-plate);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);padding:4px 10px;font-size:13px}
+ul.l{list-style:none;margin:16px 0 0;padding:0}
+#log li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding:9px 0}
+#log small{color:var(--muted);display:block}
+#log .k{font:700 20px 'Barlow Condensed',sans-serif}
+#log li.mh{display:flex;justify-content:space-between;font:700 22px 'Barlow Condensed',sans-serif;border-top:2px solid var(--ink);margin-top:10px}
+#log li.empty{display:block;color:var(--muted);font-size:14px}
+.pr{margin-top:12px}
+.pr .h{display:flex;justify-content:space-between;font-size:14px}
+.pr .t{height:10px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
+.pr .t i{display:block;height:100%}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600}
+.datebar{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;margin:12px 0 4px}
+.datebar .btn{padding:10px 14px}
+#fl li,#hist li,#dashList li{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:7px 0;font-size:15px}
+#fl small,#hist small{color:var(--muted)}
+#hist li{grid-template-columns:1fr auto}
+#fsearch{margin-top:12px}
+@media(prefers-reduced-motion:reduce){.bar span{transition:none}}
+:root{--bg:#f3f5f9;--panel:#fff;--ink:#0f172a;--muted:#64748b;--line:#e5e9f0;--plate:#4f46e5;--p:#10b981;--c:#f59e0b;--f:#f43f5e;--sh:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--panel:#131a2e;--ink:#e8ecf6;--muted:#93a0bb;--line:#243049;--plate:#818cf8;--p:#34d399;--c:#fbbf24;--f:#fb7185;--sh:none}}
+:root[data-theme="dark"]{--bg:#0b1020;--panel:#131a2e;--ink:#e8ecf6;--muted:#93a0bb;--line:#243049;--plate:#818cf8;--p:#34d399;--c:#fbbf24;--f:#fb7185;--sh:none}
+body{font:400 16px/1.5 'Barlow',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1040px;display:flex;flex-direction:column;padding:20px 16px 56px}
+.top{display:flex;align-items:center;gap:14px;order:-3;margin-bottom:4px}
+.logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#4338ca,#6366f1);color:#fff;display:grid;place-items:center;font:700 22px 'Barlow',sans-serif;box-shadow:var(--sh)}
+[aria-label="Dashboard"]{order:-2}
+h1{font:700 clamp(24px,5vw,32px)/1.1 'Barlow',system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+.sub{margin:2px 0 0;font-size:14px;max-width:none}
+h2{font:700 20px/1.2 'Barlow',system-ui,sans-serif;letter-spacing:-.005em}
+.panel{border-radius:16px;box-shadow:var(--sh);padding:22px;background:var(--panel)}
+.target{background:linear-gradient(135deg,#4338ca,#6366f1);border-radius:16px;box-shadow:var(--sh)}
+.target .n{font:700 clamp(56px,14vw,84px)/1 'Barlow',system-ui,sans-serif;letter-spacing:-.02em}
+.target .u{font:600 16px 'Barlow',sans-serif}
+.m{border-left-width:4px;border-radius:2px}
+.m b{font:700 26px/1.1 'Barlow',system-ui,sans-serif}
+.bar{height:10px;border-radius:99px}
+.pr{margin-top:14px}.pr .h{font-size:14px}.pr .t{height:8px;border-radius:99px}.pr .t i{border-radius:99px}
+input,select,textarea{border-radius:10px;background:var(--bg)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
+.seg{border-radius:12px;padding:3px;gap:3px;background:var(--bg)}
+.seg button{border-radius:9px;background:transparent}
+.seg button[aria-pressed="true"]{background:#4f46e5;color:#fff}
+.btn{background:#4f46e5;color:#fff;border-radius:10px;box-shadow:0 1px 2px rgba(79,70,229,.3)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--muted);box-shadow:none}
+#log li.mh{border-top:0;margin-top:14px;padding:8px 12px;background:var(--bg);border-radius:10px;font:700 17px 'Barlow',system-ui,sans-serif}
+#dashList li:first-child{border-top:0;font-weight:600}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);margin-top:14px}
+details details{background:var(--panel)}
+summary{font-size:15px}
+.facts li{border-top:1px solid var(--line)}
+a{color:#4f46e5}
+.today .th{display:flex;justify-content:space-between;font-weight:600;color:var(--muted);font-size:15px}
+.today .big{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px}
+.today .big #dEat{font:700 clamp(52px,15vw,72px)/1 'Barlow',system-ui,sans-serif;letter-spacing:-.02em}
+.today .of{font-size:20px;color:var(--muted);font-weight:600}
+.t{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.t i{display:block;height:100%;width:0;border-radius:99px;transition:width .25s}
+.bigt{height:14px}
+#dLeft.over{color:#e11d48}
+.mac{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.mac b{display:block;font:700 22px/1.2 'Barlow',system-ui,sans-serif;margin-bottom:4px}
+.mac small{color:var(--muted);font-size:13px;display:block}
+.mac .t{margin-bottom:3px}
+.wat{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.wat .h{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.wb{display:flex;gap:8px;margin-top:10px}.wb .btn{flex:1;padding:8px}
+.more details{background:var(--panel)}
+#dashList{display:none}
+.upd{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fef3c7;color:#78350f;border-radius:14px;padding:10px 14px;margin:10px 0 4px;font-weight:600;font-size:15px}
+.upd[hidden]{display:none}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:10px 0 12px;background:var(--panel);box-shadow:var(--sh)}
+.tabs button{padding:11px;font-size:16px}
+.wtabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.wtabs button{font:inherit;font-weight:600;font-size:14px;line-height:1.2;padding:10px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.wtabs button small{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:3px}
+.wtabs button[aria-pressed="true"]{background:#4f46e5;color:#fff;border-color:#4f46e5}.wtabs button[aria-pressed="true"] small{color:#e0e7ff}
+.wh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.wh b{font-size:18px}.wh span{color:var(--muted);font-size:14px}
+.rest-day{font-weight:600;margin:0}
+.ex{background:var(--panel);border-radius:16px;padding:14px;margin-top:12px;box-shadow:var(--sh)}
+.exh{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center}
+.exh b{display:block;font-size:17px;line-height:1.25}.exh small{color:var(--muted);font-size:13px}
+.pic,.ph{width:84px;height:84px;border-radius:12px;object-fit:cover;background:#fff;display:grid;place-items:center;font:700 30px 'Barlow',sans-serif;color:#4f46e5;cursor:pointer}
+.ph{background:var(--bg);cursor:default}
+.srow{display:grid;grid-template-columns:24px minmax(0,1fr) 62px 54px 44px;gap:6px;align-items:center;margin-top:8px}
+.srow.sh{font-size:12px;color:var(--muted);font-weight:600;margin-top:12px}.srow.sh span:nth-child(n+3){text-align:center}
+.srow .sn{font-weight:700;text-align:center}.srow .pv{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow input{padding:8px 4px;text-align:center;font-weight:600}
+.srow .ok{height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:18px;color:var(--muted);cursor:pointer}
+.srow.done .ok{background:#10b981;color:#fff;border-color:#10b981}.srow.done input{background:rgba(16,185,129,.14)}
+.eb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.eb .btn{padding:8px 12px}
+.ed input{margin-top:8px}
+.days button{padding:8px 2px;font-size:13px}
+.sheet{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:20;display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.sheet-in{background:var(--panel);width:100%;max-width:720px;margin:0 auto;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:12px}
+.pk{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:6px;cursor:pointer;display:grid;gap:4px;text-align:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chips button{font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.chips button[aria-pressed="true"]{background:#4f46e5;color:#fff;border-color:#4f46e5}
+.pk small{color:var(--muted)}
+.pk img,.pk .ph{width:100%;height:84px;object-fit:cover;border-radius:8px;background:#fff}
+.rest{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:15;background:#0f172a;color:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);max-width:560px;margin:0 auto}
+.rest[hidden]{display:none}.rest.go{background:#059669}
+.rtop{display:flex;align-items:center;gap:8px}.rtop span{font-weight:600}.rest b{font-size:40px;line-height:1;flex:1;font-variant-numeric:tabular-nums}
+.rest button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px;background:rgba(255,255,255,.15);color:#fff;cursor:pointer}
+.rbar{height:6px;background:rgba(255,255,255,.18);border-radius:99px;margin-top:10px;overflow:hidden}.rbar i{display:block;height:100%;background:#34d399;border-radius:99px}
+.rest small{display:block;margin-top:6px;color:#cbd5e1;font-size:13px}
+.rdiv{display:flex;align-items:center;gap:8px;margin-top:6px}.rdiv i{flex:1;height:2px;background:var(--line);border-radius:2px}
+.rdiv .rv{font-size:14px;font-weight:700;color:#4f46e5;min-width:78px;text-align:center}.rdiv .rb{width:36px;height:32px;border:1px solid var(--line)!important;border-radius:10px;font-size:18px!important;background:var(--bg)!important;color:var(--ink)!important}
+.rdiv button{font:inherit;font-size:13px;font-weight:700;color:#4f46e5;background:transparent;border:0;padding:4px 6px;cursor:pointer}.rdiv small{color:var(--muted);font-size:12px}
+.wtop{position:sticky;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:4;display:flex;align-items:center;justify-content:space-between;background:#0f172a;color:#fff;border-radius:14px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--sh)}.wtop[hidden]{display:none}.wtop b{font-size:24px;font-variant-numeric:tabular-nums}.wtop span{font-weight:600;color:#cbd5e1}
+.rsv{flex:1;text-align:center;font-size:40px}.chips button{min-height:44px;min-width:64px}
+.ex.skipped{opacity:.6}.ex.skipped .pic{filter:grayscale(1)}.skp{font-weight:600;color:var(--muted)}
+.clock{margin:6px 0 0;color:var(--muted);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+#tabWork{padding-bottom:140px}
+.srow .val{height:42px;font:inherit;font-weight:700;font-size:17px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.srow.done .val{background:rgba(16,185,129,.14)}
+.stp{display:flex;gap:8px;align-items:center}.stp button{flex:0 0 auto;min-width:54px;height:52px;font:inherit;font-weight:700;font-size:17px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer}
+.stp input{flex:1;height:52px;text-align:center;font-size:26px;font-weight:700;padding:4px}
+.upd .btn{white-space:nowrap}
+.datebar input{min-width:0;padding:10px 8px}.datebar .btn{padding:10px 10px}
+.wview{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:8px 0 12px;background:var(--panel);box-shadow:var(--sh)}
+.wview button{padding:11px 6px;font-size:16px}
+.hs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.hs div{background:var(--bg);border-radius:12px;padding:10px 12px}.hs b{display:block;font-size:26px;line-height:1.1}.hs small{color:var(--muted);font-size:13px}
+.mh2{margin:20px 4px 0;font-size:14px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+details.hc{background:var(--panel);box-shadow:var(--sh);border:0;border-radius:16px;padding:14px 16px;margin-top:10px}
+.hc summary{list-style:none;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.hc summary::-webkit-details-marker{display:none}
+.hc summary b{font-size:17px;display:block;line-height:1.25}.hc summary small{color:var(--muted);font-size:13px;display:block}.hc summary .ar{color:var(--muted);font-size:20px}
+.hc[open] summary .ar{transform:rotate(90deg)}
+.hx{border-top:1px solid var(--line);padding:10px 0 4px;margin-top:10px}.hx b{font-size:15px}.hx ol{margin:4px 0 0;padding-left:22px;font-size:15px}.hx .nt{color:var(--muted);font-size:13px;margin:2px 0 0}
+.prb{display:inline-block;background:#fef3c7;color:#92400e;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.exr{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:0;border-radius:14px;padding:12px 14px;margin-top:8px;box-shadow:var(--sh);cursor:pointer}
+.exr small{display:block;color:var(--muted);font-size:13px}.exr .bv{font-weight:700;align-self:center;white-space:nowrap}
+.recs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.recs div{background:var(--bg);border-radius:12px;padding:10px 12px}.recs b{display:block;font-size:22px;line-height:1.2}.recs small{color:var(--muted);font-size:12px;display:block}
+.chart svg{width:100%;height:auto;display:block;margin-top:6px;touch-action:manipulation}
+.cv{font-weight:600;font-size:15px;min-height:22px;margin-top:4px}
+.filebtn{display:block;text-align:center;padding:14px;font-size:17px;margin:12px 0 0}
+.hl li{border-top:1px solid var(--line);padding:8px 0;font-size:14px}.hl li b{display:block;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><img class="logo" src="../icon-180.png" alt="" aria-hidden="true"><h1>Workout</h1></header>
+
+  <div id="updBar" class="upd" hidden><span>A new version of the app is ready.</span><button type="button" class="btn" id="updNow">Update now</button></div>
+
+  <div class="seg tabs" id="tabs" role="group" aria-label="Section"><button type="button" data-v="food" aria-pressed="true">Food</button><button type="button" data-v="work" aria-pressed="false">Workout</button></div>
+
+  <div id="tabFood">
+  <section class="panel today" aria-label="Today" aria-live="polite">
+    <div class="th"><span id="dLbl">Today</span><span id="dLeft"></span></div>
+    <div class="big"><span id="dEat">0</span><span class="of">/ <span id="dTgt">0</span> kcal</span></div>
+    <div class="t bigt"><i id="dBar"></i></div>
+    <div class="mac">
+      <div><small>Protein</small><b id="mP">0 g</b><div class="t"><i id="mPb" style="background:var(--p)"></i></div><small id="mPt"></small></div>
+      <div><small>Carbs</small><b id="mC">0 g</b><div class="t"><i id="mCb" style="background:var(--c)"></i></div><small id="mCt"></small></div>
+      <div><small>Fat</small><b id="mF">0 g</b><div class="t"><i id="mFb" style="background:var(--f)"></i></div><small id="mFt"></small></div>
+    </div>
+    <div class="wat">
+      <div class="h"><span id="wTxt">Water</span><span id="wLeft"></span></div>
+      <div class="t"><i id="wBar" style="width:0%;background:#0ea5e9"></i></div>
+      <div id="wBtns" class="wb"><button type="button" class="btn ghost" data-w="250">+250 ml</button><button type="button" class="btn ghost" data-w="500">+500 ml</button><button type="button" class="btn ghost" data-w="-250" aria-label="Undo 250 ml">Undo</button></div>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top:14px" aria-label="Add food">
+    <h2>Add food</h2>
+    <div class="datebar">
+      <button type="button" class="btn ghost" id="prevD" aria-label="Previous day">‹</button>
+      <input id="day" type="date" aria-label="Date">
+      <button type="button" class="btn ghost" id="nextD" aria-label="Next day">›</button>
+      <button type="button" class="btn ghost" id="todayD">Today</button>
+    </div>
+    <div class="seg" id="meal" style="margin-top:10px">
+      <button type="button" data-v="breakfast" aria-pressed="false">Breakfast</button>
+      <button type="button" data-v="lunch" aria-pressed="false">Lunch</button>
+      <button type="button" data-v="dinner" aria-pressed="false">Dinner</button>
+      <button type="button" data-v="snack" aria-pressed="false">Snack</button>
+    </div>
+    <div class="add a4">
+      <select id="food" aria-label="Food" class="wide"></select>
+      <input id="qty" type="number" inputmode="decimal" min="0" value="100" aria-label="Amount">
+      <select id="unit" aria-label="Unit"></select>
+      <button type="button" class="btn wide" id="addBtn">+ Add</button>
+    </div>
+    <ul class="l" id="log"></ul>
+    <div style="margin-top:16px"><button type="button" class="btn" id="subBtn" style="width:100%;padding:14px;font-size:17px">Submit day to Google Drive</button><p class="note" id="subMsg" aria-live="polite" style="margin-top:8px"></p></div>
+  </section>
+
+  <section class="more" aria-label="More">
+    <h2 style="margin:22px 4px 0">More</h2>
+    <details class="fo">
+      <summary>My targets and body details</summary>
+      <div style="margin-top:12px">
+      <div class="target"><div><span class="n" id="kcal">0</span><span class="u">kcal per day</span></div><p id="goalTxt"></p></div>
+      <div class="panel" style="margin-top:18px">
+        <div class="macros">
+          <div class="m" style="border-color:var(--p)"><b id="gp">0 g</b><small>Protein</small></div>
+          <div class="m" style="border-color:var(--c)"><b id="gc">0 g</b><small>Carbs</small></div>
+          <div class="m" style="border-color:var(--f)"><b id="gf">0 g</b><small>Fat</small></div>
+        </div>
+        <div class="bar" aria-hidden="true"><span id="bp" style="background:var(--p)"></span><span id="bc" style="background:var(--c)"></span><span id="bf" style="background:var(--f)"></span></div>
+        <ul class="facts">
+          <li>Resting burn (BMR) <strong id="bmr"></strong></li>
+          <li>Maintenance calories <strong id="tdee"></strong></li>
+          <li>Protein per kg bodyweight <strong id="ppk"></strong></li>
+        </ul>
+        <p class="note">Uses the Mifflin-St Jeor formula. Protein is set at 1.8–2.2 g per kg and fat at 25% of calories, with carbs filling the rest. Track your weight for 2–3 weeks and adjust by 100–200 kcal if needed.</p>
+      </div>
+    </div>
+      <div class="panel" style="margin-top:12px">
+      <div class="lbl" style="margin-top:0">Units</div>
+      <div class="seg" id="units"><button type="button" data-v="metric" aria-pressed="true">kg / cm</button><button type="button" data-v="imperial" aria-pressed="false">lb / in</button></div>
+      <div class="lbl">Sex</div>
+      <div class="seg" id="sex"><button type="button" data-v="m" aria-pressed="true">Male</button><button type="button" data-v="f" aria-pressed="false">Female</button></div>
+      <div class="row">
+        <div><label for="age">Age</label><input id="age" type="number" inputmode="numeric" min="14" max="90" value="25"></div>
+        <div><label for="wt" id="wtl">Weight (kg)</label><input id="wt" type="number" inputmode="decimal" min="30" value="75"></div>
+      </div>
+      <label for="ht" id="htl">Height (cm)</label>
+      <input id="ht" type="number" inputmode="decimal" min="100" value="175">
+      <label for="act">Training and daily activity</label>
+      <select id="act">
+        <option value="1.2">Desk job, 0–1 workouts a week</option>
+        <option value="1.375">2–3 gym sessions a week</option>
+        <option value="1.55" selected>4–5 gym sessions a week</option>
+        <option value="1.725">6–7 gym sessions a week</option>
+        <option value="1.9">Daily training plus a physical job</option>
+      </select>
+      <label for="goal">Goal</label>
+      <select id="goal">
+        <option value="-0.2">Lose fat (about 20% deficit)</option>
+        <option value="0" selected>Maintain weight</option>
+        <option value="0.1">Lean bulk (about 10% surplus)</option>
+        <option value="0.15">Bulk (about 15% surplus)</option>
+      </select>
+    </div>
+    </details>
+    <details class="fo">
+      <summary>Recent days</summary>
+      <ul class="l" id="hist"></ul>
+    </details>
+    <details class="fo">
+      <summary>Manage my foods</summary>
+      <p class="note" style="margin-top:8px">Add a food, or edit or delete any food in the list. Values are per 100 g. Earlier days in your log keep their numbers.</p>
+      <div class="add" id="ff">
+        <input id="cn" class="wide" placeholder="Food name" aria-label="Food name">
+        <input id="ck" type="number" inputmode="decimal" placeholder="kcal" aria-label="Calories per 100 g">
+        <input id="cp" type="number" inputmode="decimal" placeholder="Protein g" aria-label="Protein per 100 g">
+        <input id="cc" type="number" inputmode="decimal" placeholder="Carbs g" aria-label="Carbs per 100 g">
+        <input id="cf" type="number" inputmode="decimal" placeholder="Fat g" aria-label="Fat per 100 g">
+        <input id="cl" placeholder="Piece name (optional)" aria-label="Piece name">
+        <input id="cg" type="number" inputmode="decimal" placeholder="Grams per piece" aria-label="Grams per piece">
+        <button type="button" class="btn wide" id="custBtn">Save food</button>
+      </div>
+      <input id="fsearch" type="search" placeholder="Search foods" aria-label="Search foods">
+      <ul class="l" id="fl"></ul>
+      <div style="margin-top:12px"><button type="button" class="btn ghost" id="resetF">Restore original food list</button></div>
+    </details>
+    <details>
+      <summary>Save to Google Drive</summary>
+      <p class="note" id="drNote" style="margin-top:8px">Tap Submit day (or Save to Drive). The app keeps one Excel file, <b>gym-calories-master.xlsx</b>, in a folder called <b>Gym Calorie Tracker</b> in your Google Drive, with a row for every day. The same file is updated each time. Google may ask you to sign in about once an hour.</p>
+      <p id="drState" style="font-weight:600;margin:10px 0 0"></p>
+      <div class="add">
+        <button type="button" class="btn" id="drSave">Save to Drive</button>
+        <button type="button" class="btn ghost" id="drOut">Sign out of Google</button>
+      </div>
+      <p class="note" id="drMsg" aria-live="polite"></p>
+      <details>
+        <summary>Google setup (one time)</summary>
+        <p class="note" style="margin-top:8px">Paste your Google Client ID here. It ends with <b>.apps.googleusercontent.com</b>.</p>
+        <div class="add">
+          <input id="cidIn" class="wide" placeholder="Client ID" aria-label="Google Client ID" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <button type="button" class="btn ghost wide" id="cidSave">Save Client ID</button>
+        </div>
+        <p class="note" id="cidMsg"></p>
+      </details>
+    </details>
+    <details>
+      <summary>Back up and restore</summary>
+      <p class="note" style="margin-top:8px">Save all your foods, daily logs and details as text. Copy it into a note or a Google Doc. To restore, paste the text in the box and tap Restore, or pick a backup file.</p>
+      <div class="add">
+        <button type="button" class="btn" id="bkBtn">Back up now</button>
+        <input id="bkFile" type="file" accept=".json,application/json,text/plain" aria-label="Restore from a backup file">
+        <textarea id="bkTxt" class="wide" rows="4" placeholder="Backup text appears here after you back up. Paste a backup here to restore from text." aria-label="Backup text" style="width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px"></textarea>
+        <button type="button" class="btn wide" id="bkCopy">Copy all backup text</button>
+        <button type="button" class="btn ghost wide" id="bkRest">Restore from text above</button>
+      </div>
+      <p class="note" id="bkMsg" aria-live="polite"></p>
+    </details>
+    <details>
+      <summary>Update app</summary>
+      <p class="note" style="margin-top:8px">Gets the newest version of the app. Your foods, logs and settings stay safe on this phone.</p>
+      <button type="button" class="btn" id="updBtn" style="width:100%;margin-top:6px">Check for update</button>
+      <p class="note" id="updMsg" aria-live="polite"></p>
+    </details>
+    <div class="fo" style="margin-top:14px"><button type="button" class="btn ghost" id="clearBtn">Clear this day</button></div>
+  </section>
+  </div>
+
+  <div id="tabWork" hidden>
+  <div class="seg wview" id="wView" role="group" aria-label="Workout view"><button type="button" data-v="train" aria-pressed="true">Train</button><button type="button" data-v="hist" aria-pressed="false">History</button><button type="button" data-v="exs" aria-pressed="false">Exercises</button></div>
+    <div class="wtop" id="wTop" hidden><span id="wTopL">Workout time</span><b id="wTopT">0:00</b></div>
+  <div id="wTrain">
+    <div class="wtabs" id="wTabs" role="group" aria-label="Workout"></div>
+    <section class="panel" style="margin-top:12px" aria-live="polite">
+      <div id="wHead"></div>
+      <div id="wPlanEdit" hidden>
+        <label for="wpName">Workout name</label><input id="wpName">
+        <div class="lbl">Days for this workout</div><div class="seg days" id="wpDays"></div>
+        <div class="lbl">Add an exercise</div>
+        <div class="add">
+          <button type="button" class="btn wide" id="wpLib">+ Add from exercise library (750 exercises)</button>
+          <label class="wide" style="margin:4px 0 0" for="wpExS">Sets for new exercises</label>
+          <input id="wpExS" class="wide" type="number" inputmode="numeric" min="1" max="10" value="3">
+        </div>
+        <details><summary>Or type your own exercise</summary>
+        <div class="add">
+          <input id="wpExN" class="wide" placeholder="Exercise name" aria-label="New exercise name">
+          <input id="wpExM" class="wide" placeholder="Muscle (e.g. Chest)" aria-label="Muscle group">
+          <button type="button" class="btn wide" id="wpAddEx">Add exercise</button>
+        </div></details>
+        <p class="note">Tap Picture on an exercise to change its picture. Use ↑ ↓ to change the order.</p>
+      </div>
+      <button type="button" class="btn ghost" id="wEditBtn" style="margin-top:12px">Edit plan</button>
+    </section>
+    <div id="wList"></div>
+    <div id="wFoot" class="panel" style="margin-top:14px">
+      <button type="button" class="btn" id="wFinish" style="width:100%;padding:14px;font-size:17px">Finish workout</button>
+      <p class="note" id="wMsg" aria-live="polite" style="margin-top:8px">Tap ✓ after each set. Your numbers save as you go, and next time they show under Previous.</p>
+    </div>
+    <details>
+      <summary>Workouts: add, delete or reset</summary>
+      <div class="add">
+        <button type="button" class="btn ghost wide" id="wpNew">+ New workout</button>
+        <button type="button" class="btn ghost wide" id="wpDel">Delete this workout</button>
+        <button type="button" class="btn ghost wide" id="wpReset">Reset to my original 3-day plan</button>
+      </div>
+      <p class="note">Exercise pictures: free-exercise-db (public domain).</p>
+    </details>
+  </div>
+  <div id="wHist" hidden>
+    <div id="hTop"></div>
+    <div id="hList"></div>
+    <div class="panel" id="impBox" style="margin-top:14px">
+      <h2 id="impH">Bring in your Strong history</h2>
+      <p class="note" style="margin-top:6px" id="impP">Pick the file <b>strong_workouts.csv</b> (the same file you exported from the Strong app). All your past workouts, weights and records come into this app.</p>
+      <label class="btn filebtn" for="impFile">Choose Strong file</label>
+      <input id="impFile" type="file" hidden>
+      <p class="note" id="impMsg" aria-live="polite"></p>
+    </div>
+  </div>
+  <div id="wExs" hidden>
+    <input id="exQ" type="search" placeholder="Search exercises" aria-label="Search exercises">
+    <div id="exList"></div>
+  </div>
+  </div>
+
+  <div id="picBox" class="sheet" hidden role="dialog" aria-label="Choose a picture">
+    <div class="sheet-in">
+      <div class="wh"><b id="picTitle">Choose a picture</b><button type="button" class="btn ghost" id="picClose">Close</button></div>
+      <input id="picQ" type="search" placeholder="Search, e.g. bench press" aria-label="Search exercises">
+      <div id="picG" class="chips" role="group" aria-label="Muscle group"></div>
+      <div id="picList" class="pgrid"></div>
+      <p class="note" id="picMore"></p>
+    </div>
+  </div>
+
+  <div id="setBox" class="sheet" hidden role="dialog" aria-label="Change set">
+    <div class="sheet-in">
+      <div class="wh"><b id="setTitle">Set</b></div>
+      <div class="lbl">Weight (kg)</div>
+      <div class="stp"><button type="button" data-w="-5">−5</button><button type="button" data-w="-2.5">−2.5</button><input id="svW" inputmode="decimal" aria-label="Weight in kg"><button type="button" data-w="2.5">+2.5</button><button type="button" data-w="5">+5</button></div>
+      <div class="lbl">Reps</div>
+      <div class="stp"><button type="button" data-r="-1">−1</button><input id="svR" inputmode="numeric" aria-label="Reps"><button type="button" data-r="1">+1</button></div>
+      <div class="add" style="margin-top:16px"><button type="button" class="btn ghost" id="setOk" style="padding:12px">Save</button><button type="button" class="btn" id="setDone" style="padding:12px">Save and mark done ✓</button></div>
+    </div>
+  </div>
+  <div id="restBox" class="sheet" hidden role="dialog" aria-label="Change rest time">
+    <div class="sheet-in">
+      <div class="wh"><b id="rsTitle">Rest</b><button type="button" class="btn ghost" id="rsClose">Done</button></div>
+      <div class="stp" style="margin-top:8px"><button type="button" data-d="-15">−15s</button><b id="rsVal" class="rsv">1:00</b><button type="button" data-d="15">+15s</button></div>
+      <div class="chips" id="rsPre" style="margin-top:14px"><button type="button" data-v="30">0:30</button><button type="button" data-v="60">1:00</button><button type="button" data-v="90">1:30</button><button type="button" data-v="120">2:00</button><button type="button" data-v="180">3:00</button></div>
+      <div class="add" style="margin-top:14px"><button type="button" class="btn ghost wide" id="rsEx" style="padding:12px">Use this time for all sets of this exercise</button><button type="button" class="btn ghost wide" id="rsAll" style="padding:12px">Use this time for the whole workout</button></div>
+      <p class="note" id="rsMsg" aria-live="polite"></p>
+    </div>
+  </div>
+  <div id="exBox" class="sheet" hidden role="dialog" aria-label="Exercise history">
+    <div class="sheet-in" id="exIn"></div>
+  </div>
+  <div id="rest" class="rest" hidden aria-live="polite">
+    <div class="rtop"><span>Rest</span><b id="restT">1:30</b><button type="button" data-r="-15">−15s</button><button type="button" data-r="15">+15s</button><button type="button" data-r="skip">Skip</button></div>
+    <div class="rbar"><i id="restBar"></i></div>
+    <small id="restN"></small>
+  </div>
+</main>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+  function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function rm(k){try{localStorage.removeItem(k)}catch(e){}}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
+  function shift(s,n){var p=s.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]+n);return iso(d)}
+
+  // Coming back from Google sign-in: read the token from the address, then clean the address.
+  var authNote='';
+  (function(){
+    var h=location.hash;if(!h||h.length<2)return;
+    var q=new URLSearchParams(h.slice(1));
+    if(!q.get('access_token')&&!q.get('error'))return;
+    var want=ld('gymstate',null);rm('gymstate');
+    if(q.get('access_token')&&want&&q.get('state')===want){
+      sv('gymtok',{v:q.get('access_token'),exp:Date.now()+(+q.get('expires_in')||3600)*1000});
+    }else if(q.get('error')){authNote=q.get('error')==='access_denied'?'Google sign-in was cancelled.':'Google sign-in failed ('+q.get('error')+').';rm('gympend')}
+    else{authNote='Google sign-in did not finish. Tap again.';rm('gympend')}
+    history.replaceState(null,'',location.pathname+location.search);
+  })();
+
+  var st={units:'metric',sex:'m'},T=null;
+  var s=ld('gymcal',null);
+  if(s){st.units=s.units||st.units;st.sex=s.sex||st.sex;['age','wt','ht','act','goal'].forEach(function(k){if(s[k]!=null)$(k).value=s[k]})}
+  function pressed(g,v){[].forEach.call($(g).children,function(b){b.setAttribute('aria-pressed',b.dataset.v===v)})}
+  function labels(){var m=st.units==='metric';$('wtl').textContent='Weight ('+(m?'kg':'lb')+')';$('htl').textContent='Height ('+(m?'cm':'in')+')'}
+  function calc(){
+    var m=st.units==='metric',age=+$('age').value,w=+$('wt').value,h=+$('ht').value;
+    if(!(age>0&&w>0&&h>0))return;
+    var kg=m?w:w*0.45359237,cm=m?h:h*2.54;
+    var bmr=10*kg+6.25*cm-5*age+(st.sex==='m'?5:-161);
+    var tdee=bmr*+$('act').value,g=+$('goal').value;
+    var kcal=Math.round(tdee*(1+g)/10)*10;
+    var pk=g<0?2.2:2.0,p=Math.round(pk*kg),f=Math.round(kcal*0.25/9);
+    var c=Math.max(0,Math.round((kcal-p*4-f*9)/4));
+    $('kcal').textContent=kcal.toLocaleString('en-US');
+    var diff=kcal-Math.round(tdee);
+    $('goalTxt').textContent=g===0?'Eat around this much to hold your current weight.':(diff>0?'About '+diff+' kcal above maintenance to build muscle.':'About '+Math.abs(diff)+' kcal below maintenance to lose fat.');
+    $('gp').textContent=p+' g';$('gc').textContent=c+' g';$('gf').textContent=f+' g';
+    var tot=p*4+c*4+f*9||1;
+    $('bp').style.width=(p*4/tot*100)+'%';$('bc').style.width=(c*4/tot*100)+'%';$('bf').style.width=(f*9/tot*100)+'%';
+    $('bmr').textContent=Math.round(bmr).toLocaleString('en-US')+' kcal';
+    $('tdee').textContent=Math.round(tdee).toLocaleString('en-US')+' kcal';
+    $('ppk').textContent=(p/kg).toFixed(1)+' g';
+    T={kcal:kcal,p:p,c:c,f:f,w:Math.round(kg*35/100)*100};renderLog();
+    sv('gymcal',{units:st.units,sex:st.sex,age:$('age').value,wt:$('wt').value,ht:$('ht').value,act:$('act').value,goal:$('goal').value});
+  }
+  $('units').addEventListener('click',function(e){
+    var v=e.target.dataset&&e.target.dataset.v;if(!v||v===st.units)return;
+    var toM=v==='metric',w=+$('wt').value,h=+$('ht').value;
+    $('wt').value=(toM?w*0.45359237:w/0.45359237).toFixed(1).replace(/\.0$/,'');
+    $('ht').value=(toM?h*2.54:h/2.54).toFixed(1).replace(/\.0$/,'');
+    st.units=v;pressed('units',v);labels();calc();
+  });
+  $('sex').addEventListener('click',function(e){var v=e.target.dataset&&e.target.dataset.v;if(!v)return;st.sex=v;pressed('sex',v);calc()});
+  ['age','wt','ht','act','goal'].forEach(function(k){$(k).addEventListener('input',calc)});
+
+  // name, kcal, protein, carbs, fat per 100 g, piece label, piece grams
+  var DEF=[
+    ['Chicken breast, cooked',165,31,0,3.6,'breast',120],['Chicken thigh, cooked',209,26,0,11],['Egg, whole',143,12.6,0.7,9.5,'egg',50],['Egg white',52,11,0.7,0.2,'egg white',33],
+    ['Beef, lean cooked',250,26,0,15],['Lamb, cooked',294,25,0,21],['Salmon, cooked',206,22,0,12],['Tuna, canned in water',116,26,0,1],['Shrimp, cooked',99,24,0.2,0.3],
+    ['Paneer',296,18,3.6,23],['Greek yogurt, plain',59,10,3.6,0.4],['Cottage cheese',98,11,3.4,4.3],['Fresh milk, full cream',61,3.2,4.8,3.3,'glass (250 ml)',250],['Cheddar cheese',403,25,1.3,33,'slice',20],
+    ['Whey protein powder',380,78,8,6,'scoop',30],['White rice, cooked',130,2.7,28,0.3,'cup',160],['Brown rice, cooked',123,2.7,26,1,'cup',195],['Oats, dry',389,16.9,66,6.9,'cup',80],
+    ['Chapati / roti',297,9,46,7,'chapati',40],['Whole wheat bread',252,12,43,3.5,'slice',30],['Pasta, cooked',158,5.8,31,0.9,'cup',140],['Potato, boiled',87,1.9,20,0.1,'potato',150],['Sweet potato, baked',90,2,21,0.2,'potato',130],
+    ['Lentils / dal, cooked',116,9,20,0.4,'bowl',200],['Chickpeas, cooked',164,8.9,27,2.6,'cup',165],['Kidney beans, cooked',127,8.7,23,0.5,'cup',175],['Hummus',166,8,14,10,'tbsp',15],
+    ['Banana',89,1.1,23,0.3,'banana',120],['Apple',52,0.3,14,0.2,'apple',180],['Orange',47,0.9,12,0.1,'orange',130],['Dates',282,2.5,75,0.4,'date',8],
+    ['Broccoli',34,2.8,7,0.4],['Spinach',23,2.9,3.6,0.4],['Tomato',18,0.9,3.9,0.2,'tomato',120],['Avocado',160,2,9,15,'avocado',150],
+    ['Almonds',579,21,22,50,'handful',28],['Peanut butter',588,25,20,50,'tbsp',16],['Olive oil',884,0,0,100,'tbsp',14],['Ghee / butter',900,0,0,100,'tbsp',13],
+    ['Fresh milk, low fat',42,3.4,5,1,'glass (250 ml)',250],['Creatine monohydrate',0,0,0,0,'scoop (5 g)',5],
+    ['Green beans, cooked',35,1.9,7.9,0.3],['Cucumber',15,0.7,3.6,0.1,'cucumber',200],['Brinjal / eggplant, cooked',35,0.8,8.6,0.2],['Carrot, raw',41,0.9,9.6,0.2,'carrot',60],
+    ['Pumpkin, cooked',20,0.7,4.9,0.1],['Cabbage',25,1.3,5.8,0.1],['Mushroom',22,3.1,3.3,0.3,'mushroom',18],
+    ['Soya meat, Lanka Soy (dry)',335,52,29,1],['Soya meat, dry',345,52,30,1,'handful',30],['Soya meat, soaked and cooked',105,16,9,0.3],
+    ['Samba rice, cooked',125,2.7,27,0.3,'plate',200],['Red rice, cooked',112,2.3,23.5,0.8,'plate',200],['Pittu',165,3.5,33,2.2,'cup',120],
+    ['String hoppers (idiyappa)',130,2.6,28,0.6,'string hopper',25],['Hopper (appa), plain',170,3.5,32,2.5,'hopper',50],['Pol roti',250,5,38,9,'roti',80],
+    ['Parippu (dhal curry)',125,6.5,13,5,'bowl',150],['Mung beans (mung ata), cooked',105,7,19,0.4,'cup',200],
+    ['Grated coconut, fresh',354,3.3,15,33.5,'tbsp',8],['Coconut milk, thick',230,2.3,6,24,'cup',240],
+    ['Papaya',43,0.5,11,0.3,'slice',150],['Pineapple',50,0.5,13,0.1,'slice',80],['Mango',60,0.8,15,0.4,'mango',200]
+  ];
+  var ADD=[['Grapes',69,0.7,18,0.2,'cup',150],['Cashew nuts',553,18,30,44,'handful',28],['Fresh yoghurt (curd), plain',61,3.5,4.7,3.3,'bowl',150],['Fish, white, cooked',105,23,0,0.9,'fillet',120]];
+  var F=ld('gymfoods2',null);
+  if(!Array.isArray(F)){F=DEF.concat(ADD);sv('gymfoods2',F)}
+  var logs=ld('gymlogs',{}),day=iso(new Date()),ed=-1;
+
+  function fillFoods(keep){
+    $('food').innerHTML=F.map(function(f,i){return '<option value="'+i+'">'+esc(f[0])+'</option>'}).join('');
+    if(keep!=null&&F[keep])$('food').value=keep;
+    fillUnits();
+  }
+  function fillUnits(){
+    var f=F[+$('food').value];if(!f){$('unit').innerHTML='';return}
+    $('unit').innerHTML='<option value="g">grams</option>'+(f[5]&&f[6]?'<option value="p">'+esc(f[5])+'</option>':'');
+    $('qty').value=100;
+  }
+  $('food').addEventListener('change',fillUnits);
+  $('unit').addEventListener('change',function(){$('qty').value=$('unit').value==='p'?1:100});
+  function saveLogs(){
+    Object.keys(logs).forEach(function(k){if(!logs[k]||!logs[k].length)delete logs[k]});
+    sv('gymlogs',logs);
+  }
+  function cur(){return logs[day]||(logs[day]=[])}
+  $('addBtn').addEventListener('click',function(){
+    var f=F[+$('food').value],q=+$('qty').value;if(!f||!(q>0))return;
+    var pc=$('unit').value==='p',g=pc?q*f[6]:q,r=g/100;
+    cur().push({m:meal,n:f[0],q:pc?q+' × '+f[5]:Math.round(q)+' g',k:f[1]*r,p:f[2]*r,c:f[3]*r,f:f[4]*r});
+    saveLogs();renderLog();
+  });
+  $('clearBtn').addEventListener('click',function(){if(!cur().length)return;if(confirm('Clear everything logged on this day?')){logs[day]=[];saveLogs();renderLog()}});
+
+  // Manage foods
+  function resetForm(){ed=-1;['cn','ck','cp','cc','cf','cl','cg'].forEach(function(i){$(i).value=''});$('custBtn').textContent='Save food'}
+  $('custBtn').addEventListener('click',function(){
+    var n=$('cn').value.trim();if(!n||$('ck').value==='')return;
+    var k=+$('ck').value;if(!(k>=0))return;
+    var row=[n,k,+$('cp').value||0,+$('cc').value||0,+$('cf').value||0];
+    var l=$('cl').value.trim(),g=+$('cg').value;
+    if(l&&g>0){row.push(l,g)}
+    var sel;
+    if(ed>=0){F[ed]=row;sel=ed}else{F.push(row);sel=F.length-1}
+    sv('gymfoods2',F);resetForm();fillFoods(sel);renderFL();
+  });
+  function renderFL(){
+    var q=$('fsearch').value.trim().toLowerCase(),h='';
+    F.forEach(function(f,i){
+      if(q&&f[0].toLowerCase().indexOf(q)<0)return;
+      h+='<li><div>'+esc(f[0])+'<br><small>'+Math.round(f[1])+' kcal · P '+f[2]+' · C '+f[3]+' · F '+f[4]+'</small></div><button type="button" class="btn ghost" data-e="'+i+'" aria-label="Edit '+esc(f[0])+'">Edit</button><button type="button" class="btn ghost" data-d="'+i+'" aria-label="Delete '+esc(f[0])+'">Delete</button></li>';
+    });
+    $('fl').innerHTML=h||'<li><small>No foods found.</small></li>';
+  }
+  $('fsearch').addEventListener('input',renderFL);
+  $('fl').addEventListener('click',function(e){
+    var d=e.target.dataset||{};
+    if(d.e!=null){
+      var f=F[+d.e];ed=+d.e;
+      $('cn').value=f[0];$('ck').value=f[1];$('cp').value=f[2];$('cc').value=f[3];$('cf').value=f[4];$('cl').value=f[5]||'';$('cg').value=f[6]||'';
+      $('custBtn').textContent='Update food';$('cn').focus();
+    }else if(d.d!=null){
+      var i=+d.d;if(!confirm('Delete '+F[i][0]+' from your food list?'))return;
+      F.splice(i,1);sv('gymfoods2',F);resetForm();fillFoods();renderFL();
+    }
+  });
+  $('resetF').addEventListener('click',function(){
+    if(!confirm('Restore the original list? Foods you added or edited will be removed from the list. Your daily logs are kept.'))return;
+    F=DEF.concat(ADD);sv('gymfoods2',F);fillFoods();renderFL();
+  });
+
+  // Dates
+  function setDay(d){day=d||iso(new Date());$('day').value=day;renderLog();renderHist()}
+  $('day').addEventListener('change',function(){if($('day').value)setDay($('day').value)});
+  $('prevD').addEventListener('click',function(){setDay(shift(day,-1))});
+  $('nextD').addEventListener('click',function(){setDay(shift(day,1))});
+  $('todayD').addEventListener('click',function(){setDay()});
+  var sub=ld('gymsub',{}),submitting=false;
+  function sig(d){var L=logs[d]||[],k=0;L.forEach(function(x){k+=x.k});return L.length+':'+Math.round(k)}
+  function subState(){
+    var el=$('subMsg');if(!el||submitting)return;
+    if(!cur().length){el.textContent='Add your meals. When you have finished all meals, tap Submit day.';return}
+    el.textContent=sub[day]===sig(day)?'Submitted ✓ '+day+'. If you add or remove food, submit again.':'Not submitted yet. Tap Submit day when all meals are logged.';
+  }
+  var water=ld('gymwater',{});
+  function renderWater(){
+    var td=day,v=water[td]||0,t=(T&&T.w)||2500;
+    $('wTxt').textContent='Water: '+(v/1000).toFixed(2)+' of '+(t/1000).toFixed(1)+' L';
+    $('wLeft').textContent=v>=t?'Goal reached':(t-v)+' ml left';
+    $('wBar').style.width=Math.min(100,v/t*100)+'%';
+  }
+  $('wBtns').addEventListener('click',function(e){var a=e.target.dataset&&e.target.dataset.w;if(a==null)return;var td=day;water[td]=Math.max(0,(water[td]||0)+(+a));sv('gymwater',water);renderWater()});
+  function dsum(d){var s={k:0,p:0,c:0,f:0};(logs[d]||[]).forEach(function(x){s.k+=x.k;s.p+=x.p;s.c+=x.c;s.f+=x.f});return s}
+  function renderDash(){
+    var a=dsum(day),td=iso(new Date());
+    $('dLbl').textContent=day===td?'Today':new Date(day+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'});
+    var k=Math.round(a.k);$('dEat').textContent=k.toLocaleString('en-US');
+    if(!T)return;
+    $('dTgt').textContent=T.kcal.toLocaleString('en-US');
+    var left=T.kcal-k,el=$('dLeft');
+    el.textContent=left>=0?left.toLocaleString('en-US')+' kcal left':Math.abs(left).toLocaleString('en-US')+' kcal over';
+    el.className=left<0?'over':'';
+    $('dBar').style.width=Math.min(100,k/T.kcal*100)+'%';$('dBar').style.background=left<0?'#e11d48':'var(--plate)';
+    [['P',a.p,T.p],['C',a.c,T.c],['F',a.f,T.f]].forEach(function(r){
+      var v=Math.round(r[1]);$('m'+r[0]).textContent=v+' g';
+      $('m'+r[0]+'b').style.width=Math.min(100,r[2]?v/r[2]*100:0)+'%';
+      $('m'+r[0]+'t').textContent='of '+r[2]+' g';
+    });
+  }
+  function renderHist(){
+    renderDash();renderWater();subState();
+    var h='',t=iso(new Date());
+    for(var i=0;i<14;i++){
+      var d=shift(t,-i),L=logs[d]||[],k=0;L.forEach(function(x){k+=x.k});
+      var lab=i===0?'Today':i===1?'Yesterday':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+      h+='<li><span>'+lab+'<br><small>'+(L.length?L.length+' items':'Nothing logged')+'</small></span><button type="button" class="btn ghost" data-d="'+d+'">'+(L.length?Math.round(k)+' kcal':'Open')+'</button></li>';
+    }
+    $('hist').innerHTML=h;
+  }
+  $('hist').addEventListener('click',function(e){var d=e.target.dataset&&e.target.dataset.d;if(d){setDay(d);window.scrollTo({top:$('day').getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'})}});
+
+  function renderLog(){
+    var log=cur(),M=[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],['snack','Snacks']],h='';
+    M.forEach(function(m){
+      var items=[],sum=0;
+      log.forEach(function(x,i){if((x.m||'snack')===m[0]){items.push([x,i]);sum+=x.k}});
+      if(!items.length)return;
+      h+='<li class="mh"><span>'+m[1]+'</span><span>'+Math.round(sum)+' kcal</span></li>';
+      h+=items.length?items.map(function(a){var x=a[0];return '<li><div>'+esc(x.n)+'<small>'+esc(x.q)+' · P '+Math.round(x.p)+' · C '+Math.round(x.c)+' · F '+Math.round(x.f)+'</small></div><span class="k">'+Math.round(x.k)+' kcal</span><button type="button" class="btn ghost" data-i="'+a[1]+'" aria-label="Remove '+esc(x.n)+'">Remove</button></li>'}).join(''):'<li class="empty">Nothing added yet.</li>';
+    });
+    $('log').innerHTML=h||'<li class="empty">Nothing added yet. Pick a food above and tap Add.</li>';
+    renderHist();
+  }
+  $('log').addEventListener('click',function(e){var i=e.target.dataset&&e.target.dataset.i;if(i==null)return;cur().splice(+i,1);saveLogs();renderLog()});
+
+  // ---------- Google Drive (direct Google sign-in, no server) ----------
+  var SCOPE='https://www.googleapis.com/auth/drive.file';
+  var WK=document.documentElement.dataset.app==='workout';
+  var FOLDER='Gym Calorie Tracker',NAME=WK?'gym-workouts-master.xlsx':'gym-calories-master.xlsx';
+  var MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  var API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files';
+  // The workout app signs in through the main address; the main page sends the answer back to workout/
+  var REDIR=location.origin+location.pathname.replace(/index\.html$/,'').replace(/workout\/$/,'');
+  var gd=ld('gymgd',{});
+  function cid(){return ld('gymcid','')||(window.GYM_CONFIG&&GYM_CONFIG.googleClientId)||''}
+  function tok(){var t=ld('gymtok',null);return t&&t.exp>Date.now()+60000?t.v:null}
+  function dMsg(t){$('drMsg').textContent=t;if(submitting)$('subMsg').textContent=t;if(WK)$('wMsg').textContent=t}
+  function dShow(){
+    var el=$('drState');
+    if(!cid()){el.textContent='Not set up yet. Open Google setup below.';return}
+    el.innerHTML=(tok()?'Signed in to Google.':'Not signed in. You will be asked to sign in when you save.')+(gd.link?' <a href="'+esc(gd.link)+'" target="_blank" rel="noopener">Open my Excel file</a>':'');
+  }
+  function signIn(action,d,sg){
+    var id=cid();
+    if(!id){dMsg('Add your Google Client ID first: open Google setup below.');submitting=false;return}
+    if(location.protocol!=='https:'&&location.hostname!=='localhost'){dMsg('Google sign-in only works from the https web address of this app.');submitting=false;return}
+    sv('gympend',{a:action,d:d,s:sg,t:Date.now()});
+    var state=(WK?'w':'f')+Math.random().toString(36).slice(2)+Date.now().toString(36);sv('gymstate',state);
+    dMsg('Opening Google sign-in…');
+    location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:id,redirect_uri:REDIR,response_type:'token',scope:SCOPE,include_granted_scopes:'true',state:state}).toString();
+  }
+  function api(url,opt){
+    opt=opt||{};var t=tok();if(!t)return Promise.reject({code:401});
+    opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});
+    return fetch(url,opt).then(function(r){
+      if(r.status===401){rm('gymtok');throw {code:401}}
+      if(!r.ok)return r.text().then(function(x){throw {code:r.status,msg:x}});
+      return r.json();
+    },function(){throw {code:0}});
+  }
+  function findOne(q){return api(API+'?q='+encodeURIComponent(q)+'&fields=files(id,webViewLink)&spaces=drive&pageSize=5').then(function(r){return r.files&&r.files[0]})}
+  function getFolder(){
+    var chk=gd.folder?api(API+'/'+gd.folder+'?fields=id,trashed').then(function(r){return r.trashed?null:r.id},function(e){if(e.code===404)return null;throw e}):Promise.resolve(null);
+    return chk.then(function(id){
+      if(id)return id;
+      return findOne("name='"+FOLDER+"' and mimeType='application/vnd.google-apps.folder' and trashed=false").then(function(f){
+        if(f)return f.id;
+        return api(API+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:FOLDER,mimeType:'application/vnd.google-apps.folder'})}).then(function(r){return r.id});
+      });
+    }).then(function(id){gd.folder=id;sv('gymgd',gd);return id});
+  }
+  function upload(folder,blob){
+    return findOne("name='"+NAME+"' and '"+folder+"' in parents and trashed=false").then(function(f){
+      if(f)return api(UP+'/'+f.id+'?uploadType=media&fields=id,webViewLink',{method:'PATCH',headers:{'Content-Type':MIME},body:blob});
+      var fd=new FormData();
+      fd.append('metadata',new Blob([JSON.stringify({name:NAME,parents:[folder],mimeType:MIME})],{type:'application/json'}));
+      fd.append('file',blob);
+      return api(UP+'?uploadType=multipart&fields=id,webViewLink',{method:'POST',body:fd});
+    });
+  }
+  function buildXlsx(){
+    var days=Object.keys(logs).filter(function(d){return logs[d]&&logs[d].length}).sort();
+    var MN={breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner',snack:'Snack'},rd=Math.round;
+    var sum=[['Date','Calories (kcal)','Protein (g)','Carbs (g)','Fat (g)','Items','Water (ml)']],det=[['Date','Meal','Food','Amount','Calories (kcal)','Protein (g)','Carbs (g)','Fat (g)']];
+    days.forEach(function(d){var s=dsum(d);sum.push([d,rd(s.k),rd(s.p),rd(s.c),rd(s.f),logs[d].length,water[d]||0]);logs[d].forEach(function(x){det.push([d,MN[x.m]||'Snack',x.n,x.q,rd(x.k),rd(x.p),rd(x.c),rd(x.f)])})});
+    var w1=XLSX.utils.aoa_to_sheet(sum),w2=XLSX.utils.aoa_to_sheet(det);
+    w1['!cols']=[{wch:12},{wch:15},{wch:12},{wch:10},{wch:9},{wch:7},{wch:11}];w2['!cols']=[{wch:12},{wch:11},{wch:32},{wch:14},{wch:15},{wch:12},{wch:10},{wch:9}];
+    var wb=XLSX.utils.book_new();if(!WK){XLSX.utils.book_append_sheet(wb,w1,'Daily totals');XLSX.utils.book_append_sheet(wb,w2,'Food details')}
+    var wr=WK?workoutRows():[];if(wr.length>1){var w3=XLSX.utils.aoa_to_sheet(wr);w3['!cols']=[{wch:12},{wch:24},{wch:36},{wch:5},{wch:7},{wch:6},{wch:12}];XLSX.utils.book_append_sheet(wb,w3,'Workouts')}
+    return {n:days.length,blob:new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:MIME})};
+  }
+  function driveSave(action,d0,s0){
+    function finish(){submitting=false;subState()}
+    if(!window.XLSX){dMsg('Excel tools did not load. Check your internet and reopen the app.');finish();return}
+    if(WK?!Object.keys(wlog).length:!Object.keys(logs).some(function(d){return logs[d]&&logs[d].length})){dMsg('Nothing is logged yet.');finish();return}
+    if(!tok()){signIn(action,d0,s0);return}
+    var x=buildXlsx();
+    dMsg('Saving to Google Drive…');
+    getFolder().then(function(folder){return upload(folder,x.blob)}).then(function(r){
+      gd.link=r.webViewLink||gd.link;sv('gymgd',gd);
+      if(action==='submit'&&d0){sub[d0]=s0;sv('gymsub',sub)}
+      var nw=Object.keys(wlog).length;dMsg('Saved '+NAME+' in your "'+FOLDER+'" Drive folder: '+(WK?nw+' workout(s)':x.n+' food day(s)')+'.');
+      submitting=false;dShow();subState();
+    }).catch(function(e){
+      if(e&&e.code===401){signIn(action,d0,s0);return}
+      dMsg(e&&e.code===0?'No internet connection. Your log is safe on this phone. Try again later.':e&&e.code===403?'Google Drive refused the save. Sign out of Google below and try again.':'Could not save to Google Drive. Try again in a moment.');
+      finish();
+    });
+  }
+  $('subBtn').addEventListener('click',function(){
+    if(!cur().length){$('subMsg').textContent='Nothing to submit yet. Add your meals first.';return}
+    submitting=true;$('subMsg').textContent='Submitting…';
+    driveSave('submit',day,sig(day));
+  });
+  $('drSave').addEventListener('click',function(){driveSave('save')});
+  $('drOut').addEventListener('click',function(){
+    var t=tok();rm('gymtok');
+    if(t)fetch('https://oauth2.googleapis.com/revoke?token='+encodeURIComponent(t),{method:'POST'}).catch(function(){});
+    dShow();dMsg('Signed out of Google.');
+  });
+  $('cidIn').value=cid();
+  $('cidSave').addEventListener('click',function(){
+    var v=$('cidIn').value.trim();
+    if(v&&!/\.apps\.googleusercontent\.com$/.test(v)){$('cidMsg').textContent='That does not look right. It should end with .apps.googleusercontent.com';return}
+    if(v)sv('gymcid',v);else rm('gymcid');
+    $('cidMsg').textContent=v?'Client ID saved.':'Client ID cleared.';dShow();
+  });
+
+  // Backup and restore
+  function bkMsg(t){$('bkMsg').textContent=t}
+  $('bkBtn').addEventListener('click',function(){
+    $('bkTxt').value=JSON.stringify({app:'gym-calories',v:1,saved:new Date().toISOString(),settings:ld('gymcal',null),foods:F,logs:logs,water:water,plans:plans,workouts:wlog,hist:hist});
+    bkMsg('Backup text is ready. Tap Copy all backup text, then paste it into a note or a Google Doc.');
+  });
+  $('bkCopy').addEventListener('click',function(){
+    var ta=$('bkTxt');
+    if(!ta.value.trim()){bkMsg('Tap Back up now first, then tap Copy.');return}
+    var hand='Could not copy automatically. The text is selected: touch and hold it, then tap Copy.';
+    ta.focus();ta.select();try{ta.setSelectionRange(0,ta.value.length)}catch(e){}
+    var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+    if(ok){bkMsg('Copied.');return}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(function(){bkMsg('Copied.')},function(){bkMsg(hand)})}else{bkMsg(hand)}
+  });
+  function restore(txt){
+    var o;try{o=JSON.parse(txt)}catch(e){bkMsg('That doesn’t look like a backup.');return}
+    if(!o||o.app!=='gym-calories'||!Array.isArray(o.foods)||!o.logs||typeof o.logs!=='object'){bkMsg('That doesn’t look like a backup from this app.');return}
+    if(!confirm('Replace everything on this phone with this backup?'))return;
+    F=o.foods;logs=o.logs;sv('gymfoods2',F);sv('gymlogs',logs);water=(o.water&&typeof o.water==='object')?o.water:{};sv('gymwater',water);
+    if(Array.isArray(o.plans)&&o.plans.length){plans=o.plans;savePlans();pickToday()}if(o.workouts&&typeof o.workouts==='object'){wlog=o.workouts;sv('gymwlog',wlog)}if(Array.isArray(o.hist)){hist=o.hist;sv('gymhist',hist)}HC=null;
+    var c=o.settings;
+    if(c){sv('gymcal',c);st.units=c.units||'metric';st.sex=c.sex||'m';['age','wt','ht','act','goal'].forEach(function(k){if(c[k]!=null)$(k).value=c[k]});pressed('units',st.units);pressed('sex',st.sex);labels()}
+    resetForm();fillFoods();renderFL();calc();renderLog();bkMsg('Backup restored.');
+  }
+  $('bkFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){restore(String(r.result))};r.onerror=function(){bkMsg('Could not read that file.')};r.readAsText(f)});
+  $('bkRest').addEventListener('click',function(){var t=$('bkTxt').value.trim();if(!t){bkMsg('Paste a backup first.');return}restore(t)});
+
+  var hr=new Date().getHours(),meal=hr<11?'breakfast':hr<16?'lunch':hr<22?'dinner':'snack';
+  $('meal').addEventListener('click',function(e){var v=e.target.dataset&&e.target.dataset.v;if(!v)return;meal=v;pressed('meal',v)});
+  pressed('meal',meal);
+  fillFoods();renderFL();
+  $('day').value=day;
+  pressed('units',st.units);pressed('sex',st.sex);labels();calc();
+  dShow();
+  if(authNote)dMsg(authNote);
+
+
+  // ---------- Workouts ----------
+  // Pictures: free-exercise-db (github.com/yuhonas/free-exercise-db), public domain (Unlicense).
+  var IMG='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+  var GROUPS=['Chest','Back','Shoulders','Arms','Legs','Core','Cardio'];
+  var LIB='Alternating Floor Press~Alternating_Floor_Press~0|Around The Worlds~Around_The_Worlds~0|Barbell Bench Press - Medium Grip~Barbell_Bench_Press_-_Medium_Grip~0|Barbell Guillotine Bench Press~Barbell_Guillotine_Bench_Press~0|Barbell Incline Bench Press - Medium Grip~Barbell_Incline_Bench_Press_-_Medium_Grip~0|Bench Press - With Bands~Bench_Press_-_With_Bands~0|Bent-Arm Dumbbell Pullover~Bent-Arm_Dumbbell_Pullover~0|Bodyweight Flyes~Bodyweight_Flyes~0|Butterfly~Butterfly~0|Cable Chest Press~Cable_Chest_Press~0|Cable Crossover~Cable_Crossover~0|Cable Iron Cross~Cable_Iron_Cross~0|Chain Press~Chain_Press~0|Chest Push (multiple response)~Chest_Push_multiple_response~0|Chest Push (single response)~Chest_Push_single_response~0|Chest Push from 3 point stance~Chest_Push_from_3_point_stance~0|Chest Push with Run Release~Chest_Push_with_Run_Release~0|Clock Push-Up~Clock_Push-Up~0|Cross Over - With Bands~Cross_Over_-_With_Bands~0|Decline Barbell Bench Press~Decline_Barbell_Bench_Press~0|Decline Dumbbell Bench Press~Decline_Dumbbell_Bench_Press~0|Decline Dumbbell Flyes~Decline_Dumbbell_Flyes~0|Decline Push-Up~Decline_Push-Up~0|Decline Smith Press~Decline_Smith_Press~0|Dips - Chest Version~Dips_-_Chest_Version~0|Drop Push~Drop_Push~0|Dumbbell Bench Press~Dumbbell_Bench_Press~0|Dumbbell Bench Press with Neutral Grip~Dumbbell_Bench_Press_with_Neutral_Grip~0|Dumbbell Flyes~Dumbbell_Flyes~0|Extended Range One-Arm Kettlebell Floor Press~Extended_Range_One-Arm_Kettlebell_Floor_Press~0|Flat Bench Cable Flyes~Flat_Bench_Cable_Flyes~0|Forward Drag with Press~Forward_Drag_with_Press~0|Front Raise And Pullover~Front_Raise_And_Pullover~0|Hammer Grip Incline DB Bench Press~Hammer_Grip_Incline_DB_Bench_Press~0|Heavy Bag Thrust~Heavy_Bag_Thrust~0|Incline Cable Chest Press~Incline_Cable_Chest_Press~0|Incline Cable Flye~Incline_Cable_Flye~0|Incline Dumbbell Bench With Palms Facing In~Incline_Dumbbell_Bench_With_Palms_Facing_In~0|Incline Dumbbell Flyes~Incline_Dumbbell_Flyes~0|Incline Dumbbell Flyes - With A Twist~Incline_Dumbbell_Flyes_-_With_A_Twist~0|Incline Dumbbell Press~Incline_Dumbbell_Press~0|Incline Push-Up~Incline_Push-Up~0|Incline Push-Up Depth Jump~Incline_Push-Up_Depth_Jump~0|Incline Push-Up Medium~Incline_Push-Up_Medium~0|Incline Push-Up Reverse Grip~Incline_Push-Up_Reverse_Grip~0|Incline Push-Up Wide~Incline_Push-Up_Wide~0|Isometric Chest Squeezes~Isometric_Chest_Squeezes~0|Isometric Wipers~Isometric_Wipers~0|Leg-Over Floor Press~Leg-Over_Floor_Press~0|Leverage Chest Press~Leverage_Chest_Press~0|Leverage Decline Chest Press~Leverage_Decline_Chest_Press~0|Leverage Incline Chest Press~Leverage_Incline_Chest_Press~0|Low Cable Crossover~Low_Cable_Crossover~0|Machine Bench Press~Machine_Bench_Press~0|Medicine Ball Chest Pass~Medicine_Ball_Chest_Pass~0|Neck Press~Neck_Press~0|One Arm Dumbbell Bench Press~One_Arm_Dumbbell_Bench_Press~0|One-Arm Flat Bench Dumbbell Flye~One-Arm_Flat_Bench_Dumbbell_Flye~0|One-Arm Kettlebell Floor Press~One-Arm_Kettlebell_Floor_Press~0|Plyo Kettlebell Pushups~Plyo_Kettlebell_Pushups~0|Plyo Push-up~Plyo_Push-up~0|Push Up to Side Plank~Push_Up_to_Side_Plank~0|Push-Up Wide~Push-Up_Wide~0|Push-Ups With Feet Elevated~Push-Ups_With_Feet_Elevated~0|Push-Ups With Feet On An Exercise Ball~Push-Ups_With_Feet_On_An_Exercise_Ball~0|Pushups~Pushups~0|Pushups (Close and Wide Hand Positions)~Pushups_Close_and_Wide_Hand_Positions~0|Single-Arm Cable Crossover~Single-Arm_Cable_Crossover~0|Single-Arm Push-Up~Single-Arm_Push-Up~0|Smith Machine Bench Press~Smith_Machine_Bench_Press~0|Smith Machine Decline Press~Smith_Machine_Decline_Press~0|Smith Machine Incline Bench Press~Smith_Machine_Incline_Bench_Press~0|Standing Cable Chest Press~Standing_Cable_Chest_Press~0|Straight-Arm Dumbbell Pullover~Straight-Arm_Dumbbell_Pullover~0|Suspended Push-Up~Suspended_Push-Up~0|Svend Press~Svend_Press~0|Wide-Grip Barbell Bench Press~Wide-Grip_Barbell_Bench_Press~0|Wide-Grip Decline Barbell Bench Press~Wide-Grip_Decline_Barbell_Bench_Press~0|Wide-Grip Decline Barbell Pullover~Wide-Grip_Decline_Barbell_Pullover~0|Alternating Kettlebell Row~Alternating_Kettlebell_Row~1|Alternating Renegade Row~Alternating_Renegade_Row~1|Atlas Stone Trainer~Atlas_Stone_Trainer~1|Atlas Stones~Atlas_Stones~1|Axle Deadlift~Axle_Deadlift~1|Band Assisted Pull-Up~Band_Assisted_Pull-Up~1|Barbell Deadlift~Barbell_Deadlift~1|Bent Over Barbell Row~Bent_Over_Barbell_Row~1|Bent Over One-Arm Long Bar Row~Bent_Over_One-Arm_Long_Bar_Row~1|Bent Over Two-Arm Long Bar Row~Bent_Over_Two-Arm_Long_Bar_Row~1|Bent Over Two-Dumbbell Row~Bent_Over_Two-Dumbbell_Row~1|Bent Over Two-Dumbbell Row With Palms In~Bent_Over_Two-Dumbbell_Row_With_Palms_In~1|Bent-Arm Barbell Pullover~Bent-Arm_Barbell_Pullover~1|Bodyweight Mid Row~Bodyweight_Mid_Row~1|Cable Incline Pushdown~Cable_Incline_Pushdown~1|Catch and Overhead Throw~Catch_and_Overhead_Throw~1|Chin-Up~Chin-Up~1|Close-Grip Front Lat Pulldown~Close-Grip_Front_Lat_Pulldown~1|Deadlift with Bands~Deadlift_with_Bands~1|Deadlift with Chains~Deadlift_with_Chains~1|Deficit Deadlift~Deficit_Deadlift~1|Dumbbell Incline Row~Dumbbell_Incline_Row~1|Elevated Cable Rows~Elevated_Cable_Rows~1|Full Range-Of-Motion Lat Pulldown~Full_Range-Of-Motion_Lat_Pulldown~1|Gironda Sternum Chins~Gironda_Sternum_Chins~1|Hyperextensions (Back Extensions)~Hyperextensions_Back_Extensions~1|Hyperextensions With No Hyperextension Bench~Hyperextensions_With_No_Hyperextension_Bench~1|Incline Bench Pull~Incline_Bench_Pull~1|Inverted Row~Inverted_Row~1|Inverted Row with Straps~Inverted_Row_with_Straps~1|Keg Load~Keg_Load~1|Kipping Muscle Up~Kipping_Muscle_Up~1|Kneeling High Pulley Row~Kneeling_High_Pulley_Row~1|Kneeling Single-Arm High Pulley Row~Kneeling_Single-Arm_High_Pulley_Row~1|Leverage High Row~Leverage_High_Row~1|Leverage Iso Row~Leverage_Iso_Row~1|London Bridges~London_Bridges~1|Lying Cambered Barbell Row~Lying_Cambered_Barbell_Row~1|Lying T-Bar Row~Lying_T-Bar_Row~1|Middle Back Shrug~Middle_Back_Shrug~1|Mixed Grip Chin~Mixed_Grip_Chin~1|Muscle Up~Muscle_Up~1|One Arm Chin-Up~One_Arm_Chin-Up~1|One Arm Lat Pulldown~One_Arm_Lat_Pulldown~1|One-Arm Dumbbell Row~One-Arm_Dumbbell_Row~1|One-Arm Kettlebell Row~One-Arm_Kettlebell_Row~1|One-Arm Long Bar Row~One-Arm_Long_Bar_Row~1|Overhead Slam~Overhead_Slam~1|Pullups~Pullups~1|Rack Pull with Bands~Rack_Pull_with_Bands~1|Rack Pulls~Rack_Pulls~1|Reverse Band Deadlift~Reverse_Band_Deadlift~1|Reverse Grip Bent-Over Rows~Reverse_Grip_Bent-Over_Rows~1|Rocky Pull-Ups/Pulldowns~Rocky_Pull-Ups_Pulldowns~1|Rope Climb~Rope_Climb~1|Rope Straight-Arm Pulldown~Rope_Straight-Arm_Pulldown~1|Seated Cable Rows~Seated_Cable_Rows~1|Seated Good Mornings~Seated_Good_Mornings~1|Seated One-arm Cable Pulley Rows~Seated_One-arm_Cable_Pulley_Rows~1|Shotgun Row~Shotgun_Row~1|Side To Side Chins~Side_To_Side_Chins~1|Sled Row~Sled_Row~1|Smith Machine Bent Over Row~Smith_Machine_Bent_Over_Row~1|Stiff Leg Barbell Good Morning~Stiff_Leg_Barbell_Good_Morning~1|Straight Bar Bench Mid Rows~Straight_Bar_Bench_Mid_Rows~1|Straight-Arm Pulldown~Straight-Arm_Pulldown~1|Suspended Row~Suspended_Row~1|T-Bar Row with Handle~T-Bar_Row_with_Handle~1|Two-Arm Kettlebell Row~Two-Arm_Kettlebell_Row~1|Underhand Cable Pulldowns~Underhand_Cable_Pulldowns~1|V-Bar Pulldown~V-Bar_Pulldown~1|V-Bar Pullup~V-Bar_Pullup~1|Weighted Ball Hyperextension~Weighted_Ball_Hyperextension~1|Weighted Pull Ups~Weighted_Pull_Ups~1|Wide-Grip Lat Pulldown~Wide-Grip_Lat_Pulldown~1|Wide-Grip Pulldown Behind The Neck~Wide-Grip_Pulldown_Behind_The_Neck~1|Wide-Grip Rear Pull-Up~Wide-Grip_Rear_Pull-Up~1|Alternating Cable Shoulder Press~Alternating_Cable_Shoulder_Press~2|Alternating Deltoid Raise~Alternating_Deltoid_Raise~2|Alternating Kettlebell Press~Alternating_Kettlebell_Press~2|Anti-Gravity Press~Anti-Gravity_Press~2|Arnold Dumbbell Press~Arnold_Dumbbell_Press~2|Back Flyes - With Bands~Back_Flyes_-_With_Bands~2|Backward Medicine Ball Throw~Backward_Medicine_Ball_Throw~2|Band Pull Apart~Band_Pull_Apart~2|Barbell Incline Shoulder Raise~Barbell_Incline_Shoulder_Raise~2|Barbell Rear Delt Row~Barbell_Rear_Delt_Row~2|Barbell Shoulder Press~Barbell_Shoulder_Press~2|Barbell Shrug~Barbell_Shrug~2|Barbell Shrug Behind The Back~Barbell_Shrug_Behind_The_Back~2|Battling Ropes~Battling_Ropes~2|Bent Over Dumbbell Rear Delt Raise With Head On Bench~Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench~2|Bent Over Low-Pulley Side Lateral~Bent_Over_Low-Pulley_Side_Lateral~2|Bradford/Rocky Presses~Bradford_Rocky_Presses~2|Cable Internal Rotation~Cable_Internal_Rotation~2|Cable Rear Delt Fly~Cable_Rear_Delt_Fly~2|Cable Rope Rear-Delt Rows~Cable_Rope_Rear-Delt_Rows~2|Cable Seated Lateral Raise~Cable_Seated_Lateral_Raise~2|Cable Shoulder Press~Cable_Shoulder_Press~2|Cable Shrugs~Cable_Shrugs~2|Calf-Machine Shoulder Shrug~Calf-Machine_Shoulder_Shrug~2|Car Drivers~Car_Drivers~2|Circus Bell~Circus_Bell~2|Clean and Jerk~Clean_and_Jerk~2|Clean and Press~Clean_and_Press~2|Clean Shrug~Clean_Shrug~2|Crucifix~Crucifix~2|Cuban Press~Cuban_Press~2|Double Kettlebell Jerk~Double_Kettlebell_Jerk~2|Double Kettlebell Push Press~Double_Kettlebell_Push_Press~2|Double Kettlebell Snatch~Double_Kettlebell_Snatch~2|Dumbbell Incline Shoulder Raise~Dumbbell_Incline_Shoulder_Raise~2|Dumbbell Lying One-Arm Rear Lateral Raise~Dumbbell_Lying_One-Arm_Rear_Lateral_Raise~2|Dumbbell Lying Rear Lateral Raise~Dumbbell_Lying_Rear_Lateral_Raise~2|Dumbbell One-Arm Shoulder Press~Dumbbell_One-Arm_Shoulder_Press~2|Dumbbell One-Arm Upright Row~Dumbbell_One-Arm_Upright_Row~2|Dumbbell Raise~Dumbbell_Raise~2|Dumbbell Scaption~Dumbbell_Scaption~2|Dumbbell Shoulder Press~Dumbbell_Shoulder_Press~2|Dumbbell Shrug~Dumbbell_Shrug~2|External Rotation~External_Rotation~2|External Rotation with Band~External_Rotation_with_Band~2|External Rotation with Cable~External_Rotation_with_Cable~2|Face Pull~Face_Pull~2|Front Cable Raise~Front_Cable_Raise~2|Front Dumbbell Raise~Front_Dumbbell_Raise~2|Front Incline Dumbbell Raise~Front_Incline_Dumbbell_Raise~2|Front Plate Raise~Front_Plate_Raise~2|Front Two-Dumbbell Raise~Front_Two-Dumbbell_Raise~2|Handstand Push-Ups~Handstand_Push-Ups~2|Internal Rotation with Band~Internal_Rotation_with_Band~2|Iron Cross~Iron_Cross~2|Isometric Neck Exercise - Front And Back~Isometric_Neck_Exercise_-_Front_And_Back~2|Isometric Neck Exercise - Sides~Isometric_Neck_Exercise_-_Sides~2|Jerk Balance~Jerk_Balance~2|Kettlebell Arnold Press~Kettlebell_Arnold_Press~2|Kettlebell Pirate Ships~Kettlebell_Pirate_Ships~2|Kettlebell Seated Press~Kettlebell_Seated_Press~2|Kettlebell Seesaw Press~Kettlebell_Seesaw_Press~2|Kettlebell Sumo High Pull~Kettlebell_Sumo_High_Pull~2|Kettlebell Thruster~Kettlebell_Thruster~2|Kettlebell Turkish Get-Up (Lunge style)~Kettlebell_Turkish_Get-Up_Lunge_style~2|Kettlebell Turkish Get-Up (Squat style)~Kettlebell_Turkish_Get-Up_Squat_style~2|Kneeling Arm Drill~Kneeling_Arm_Drill~2|Landmine Linear Jammer~Landmine_Linear_Jammer~2|Lateral Raise - With Bands~Lateral_Raise_-_With_Bands~2|Leverage Shoulder Press~Leverage_Shoulder_Press~2|Leverage Shrug~Leverage_Shrug~2|Log Lift~Log_Lift~2|Low Pulley Row To Neck~Low_Pulley_Row_To_Neck~2|Lying Face Down Plate Neck Resistance~Lying_Face_Down_Plate_Neck_Resistance~2|Lying Face Up Plate Neck Resistance~Lying_Face_Up_Plate_Neck_Resistance~2|Lying One-Arm Lateral Raise~Lying_One-Arm_Lateral_Raise~2|Lying Rear Delt Raise~Lying_Rear_Delt_Raise~2|Machine Shoulder (Military) Press~Machine_Shoulder_Military_Press~2|Medicine Ball Scoop Throw~Medicine_Ball_Scoop_Throw~2|One-Arm Incline Lateral Raise~One-Arm_Incline_Lateral_Raise~2|One-Arm Kettlebell Clean and Jerk~One-Arm_Kettlebell_Clean_and_Jerk~2|One-Arm Kettlebell Jerk~One-Arm_Kettlebell_Jerk~2|One-Arm Kettlebell Military Press To The Side~One-Arm_Kettlebell_Military_Press_To_The_Side~2|One-Arm Kettlebell Para Press~One-Arm_Kettlebell_Para_Press~2|One-Arm Kettlebell Push Press~One-Arm_Kettlebell_Push_Press~2|One-Arm Kettlebell Snatch~One-Arm_Kettlebell_Snatch~2|One-Arm Kettlebell Split Jerk~One-Arm_Kettlebell_Split_Jerk~2|One-Arm Kettlebell Split Snatch~One-Arm_Kettlebell_Split_Snatch~2|One-Arm Side Laterals~One-Arm_Side_Laterals~2|Power Partials~Power_Partials~2|Push Press~Push_Press~2|Push Press - Behind the Neck~Push_Press_-_Behind_the_Neck~2|Rack Delivery~Rack_Delivery~2|Return Push from Stance~Return_Push_from_Stance~2|Reverse Flyes~Reverse_Flyes~2|Reverse Flyes With External Rotation~Reverse_Flyes_With_External_Rotation~2|Reverse Machine Flyes~Reverse_Machine_Flyes~2|Scapular Pull-Up~Scapular_Pull-Up~2|Seated Barbell Military Press~Seated_Barbell_Military_Press~2|Seated Bent-Over Rear Delt Raise~Seated_Bent-Over_Rear_Delt_Raise~2|Seated Cable Shoulder Press~Seated_Cable_Shoulder_Press~2|Seated Dumbbell Press~Seated_Dumbbell_Press~2|Seated Head Harness Neck Resistance~Seated_Head_Harness_Neck_Resistance~2|Seated Side Lateral Raise~Seated_Side_Lateral_Raise~2|See-Saw Press (Alternating Side Press)~See-Saw_Press_Alternating_Side_Press~2|Shoulder Press - With Bands~Shoulder_Press_-_With_Bands~2|Side Lateral Raise~Side_Lateral_Raise~2|Side Laterals to Front Raise~Side_Laterals_to_Front_Raise~2|Single Dumbbell Raise~Single_Dumbbell_Raise~2|Single-Arm Linear Jammer~Single-Arm_Linear_Jammer~2|Sled Overhead Backward Walk~Sled_Overhead_Backward_Walk~2|Sled Reverse Flye~Sled_Reverse_Flye~2|Smith Incline Shoulder Raise~Smith_Incline_Shoulder_Raise~2|Smith Machine Behind the Back Shrug~Smith_Machine_Behind_the_Back_Shrug~2|Smith Machine One-Arm Upright Row~Smith_Machine_One-Arm_Upright_Row~2|Smith Machine Overhead Shoulder Press~Smith_Machine_Overhead_Shoulder_Press~2|Smith Machine Upright Row~Smith_Machine_Upright_Row~2|Snatch Shrug~Snatch_Shrug~2|Standing Alternating Dumbbell Press~Standing_Alternating_Dumbbell_Press~2|Standing Barbell Press Behind Neck~Standing_Barbell_Press_Behind_Neck~2|Standing Bradford Press~Standing_Bradford_Press~2|Standing Dumbbell Press~Standing_Dumbbell_Press~2|Standing Dumbbell Straight-Arm Front Delt Raise Above Head~Standing_Dumbbell_Straight-Arm_Front_Delt_Raise_Above_Head~2|Standing Dumbbell Upright Row~Standing_Dumbbell_Upright_Row~2|Standing Front Barbell Raise Over Head~Standing_Front_Barbell_Raise_Over_Head~2|Standing Low-Pulley Deltoid Raise~Standing_Low-Pulley_Deltoid_Raise~2|Standing Military Press~Standing_Military_Press~2|Standing Palm-In One-Arm Dumbbell Press~Standing_Palm-In_One-Arm_Dumbbell_Press~2|Standing Palms-In Dumbbell Press~Standing_Palms-In_Dumbbell_Press~2|Standing Two-Arm Overhead Throw~Standing_Two-Arm_Overhead_Throw~2|Straight Raises on Incline Bench~Straight_Raises_on_Incline_Bench~2|Two-Arm Kettlebell Clean~Two-Arm_Kettlebell_Clean~2|Two-Arm Kettlebell Jerk~Two-Arm_Kettlebell_Jerk~2|Two-Arm Kettlebell Military Press~Two-Arm_Kettlebell_Military_Press~2|Upright Barbell Row~Upright_Barbell_Row~2|Upright Cable Row~Upright_Cable_Row~2|Upright Row - With Bands~Upright_Row_-_With_Bands~2|Alternate Hammer Curl~Alternate_Hammer_Curl~3|Alternate Incline Dumbbell Curl~Alternate_Incline_Dumbbell_Curl~3|Band Skull Crusher~Band_Skull_Crusher~3|Barbell Curl~Barbell_Curl~3|Barbell Curls Lying Against An Incline~Barbell_Curls_Lying_Against_An_Incline~3|Bench Dips~Bench_Dips~3|Bench Press - Powerlifting~Bench_Press_-_Powerlifting~3|Bench Press with Chains~Bench_Press_with_Chains~3|Board Press~Board_Press~3|Body Tricep Press~Body_Tricep_Press~3|Body-Up~Body-Up~3|Bottoms-Up Clean From The Hang Position~Bottoms-Up_Clean_From_The_Hang_Position~3|Cable Hammer Curls - Rope Attachment~Cable_Hammer_Curls_-_Rope_Attachment~3|Cable Incline Triceps Extension~Cable_Incline_Triceps_Extension~3|Cable Lying Triceps Extension~Cable_Lying_Triceps_Extension~3|Cable One Arm Tricep Extension~Cable_One_Arm_Tricep_Extension~3|Cable Preacher Curl~Cable_Preacher_Curl~3|Cable Rope Overhead Triceps Extension~Cable_Rope_Overhead_Triceps_Extension~3|Cable Wrist Curl~Cable_Wrist_Curl~3|Chain Handle Extension~Chain_Handle_Extension~3|Close-Grip Barbell Bench Press~Close-Grip_Barbell_Bench_Press~3|Close-Grip Dumbbell Press~Close-Grip_Dumbbell_Press~3|Close-Grip EZ Bar Curl~Close-Grip_EZ_Bar_Curl~3|Close-Grip EZ-Bar Curl with Band~Close-Grip_EZ-Bar_Curl_with_Band~3|Close-Grip EZ-Bar Press~Close-Grip_EZ-Bar_Press~3|Close-Grip Push-Up off of a Dumbbell~Close-Grip_Push-Up_off_of_a_Dumbbell~3|Close-Grip Standing Barbell Curl~Close-Grip_Standing_Barbell_Curl~3|Concentration Curls~Concentration_Curls~3|Cross Body Hammer Curl~Cross_Body_Hammer_Curl~3|Decline Close-Grip Bench To Skull Crusher~Decline_Close-Grip_Bench_To_Skull_Crusher~3|Decline Dumbbell Triceps Extension~Decline_Dumbbell_Triceps_Extension~3|Decline EZ Bar Triceps Extension~Decline_EZ_Bar_Triceps_Extension~3|Dip Machine~Dip_Machine~3|Dips - Triceps Version~Dips_-_Triceps_Version~3|Drag Curl~Drag_Curl~3|Dumbbell Alternate Bicep Curl~Dumbbell_Alternate_Bicep_Curl~3|Dumbbell Bicep Curl~Dumbbell_Bicep_Curl~3|Dumbbell Floor Press~Dumbbell_Floor_Press~3|Dumbbell Lying Pronation~Dumbbell_Lying_Pronation~3|Dumbbell Lying Supination~Dumbbell_Lying_Supination~3|Dumbbell One-Arm Triceps Extension~Dumbbell_One-Arm_Triceps_Extension~3|Dumbbell Prone Incline Curl~Dumbbell_Prone_Incline_Curl~3|Dumbbell Tricep Extension -Pronated Grip~Dumbbell_Tricep_Extension_-Pronated_Grip~3|EZ-Bar Curl~EZ-Bar_Curl~3|EZ-Bar Skullcrusher~EZ-Bar_Skullcrusher~3|Farmer\'s Walk~Farmers_Walk~3|Finger Curls~Finger_Curls~3|Flexor Incline Dumbbell Curls~Flexor_Incline_Dumbbell_Curls~3|Floor Press~Floor_Press~3|Floor Press with Chains~Floor_Press_with_Chains~3|Hammer Curls~Hammer_Curls~3|High Cable Curls~High_Cable_Curls~3|Incline Barbell Triceps Extension~Incline_Barbell_Triceps_Extension~3|Incline Dumbbell Curl~Incline_Dumbbell_Curl~3|Incline Hammer Curls~Incline_Hammer_Curls~3|Incline Inner Biceps Curl~Incline_Inner_Biceps_Curl~3|Incline Push-Up Close-Grip~Incline_Push-Up_Close-Grip~3|JM Press~JM_Press~3|Kneeling Cable Triceps Extension~Kneeling_Cable_Triceps_Extension~3|Low Cable Triceps Extension~Low_Cable_Triceps_Extension~3|Lying Cable Curl~Lying_Cable_Curl~3|Lying Close-Grip Bar Curl On High Pulley~Lying_Close-Grip_Bar_Curl_On_High_Pulley~3|Lying Close-Grip Barbell Triceps Extension Behind The Head~Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head~3|Lying Close-Grip Barbell Triceps Press To Chin~Lying_Close-Grip_Barbell_Triceps_Press_To_Chin~3|Lying Dumbbell Tricep Extension~Lying_Dumbbell_Tricep_Extension~3|Lying High Bench Barbell Curl~Lying_High_Bench_Barbell_Curl~3|Lying Supine Dumbbell Curl~Lying_Supine_Dumbbell_Curl~3|Lying Triceps Press~Lying_Triceps_Press~3|Machine Bicep Curl~Machine_Bicep_Curl~3|Machine Preacher Curls~Machine_Preacher_Curls~3|Machine Triceps Extension~Machine_Triceps_Extension~3|One Arm Dumbbell Preacher Curl~One_Arm_Dumbbell_Preacher_Curl~3|One Arm Floor Press~One_Arm_Floor_Press~3|One Arm Pronated Dumbbell Triceps Extension~One_Arm_Pronated_Dumbbell_Triceps_Extension~3|One Arm Supinated Dumbbell Triceps Extension~One_Arm_Supinated_Dumbbell_Triceps_Extension~3|Overhead Cable Curl~Overhead_Cable_Curl~3|Palms-Down Dumbbell Wrist Curl Over A Bench~Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench~3|Palms-Down Wrist Curl Over A Bench~Palms-Down_Wrist_Curl_Over_A_Bench~3|Palms-Up Barbell Wrist Curl Over A Bench~Palms-Up_Barbell_Wrist_Curl_Over_A_Bench~3|Palms-Up Dumbbell Wrist Curl Over A Bench~Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench~3|Parallel Bar Dip~Parallel_Bar_Dip~3|Pin Presses~Pin_Presses~3|Plate Pinch~Plate_Pinch~3|Preacher Curl~Preacher_Curl~3|Preacher Hammer Dumbbell Curl~Preacher_Hammer_Dumbbell_Curl~3|Push-Ups - Close Triceps Position~Push-Ups_-_Close_Triceps_Position~3|Reverse Band Bench Press~Reverse_Band_Bench_Press~3|Reverse Barbell Curl~Reverse_Barbell_Curl~3|Reverse Barbell Preacher Curls~Reverse_Barbell_Preacher_Curls~3|Reverse Cable Curl~Reverse_Cable_Curl~3|Reverse Grip Triceps Pushdown~Reverse_Grip_Triceps_Pushdown~3|Reverse Plate Curls~Reverse_Plate_Curls~3|Reverse Triceps Bench Press~Reverse_Triceps_Bench_Press~3|Rickshaw Carry~Rickshaw_Carry~3|Ring Dips~Ring_Dips~3|Seated Bent-Over One-Arm Dumbbell Triceps Extension~Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension~3|Seated Bent-Over Two-Arm Dumbbell Triceps Extension~Seated_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension~3|Seated Close-Grip Concentration Barbell Curl~Seated_Close-Grip_Concentration_Barbell_Curl~3|Seated Dumbbell Curl~Seated_Dumbbell_Curl~3|Seated Dumbbell Inner Biceps Curl~Seated_Dumbbell_Inner_Biceps_Curl~3|Seated Dumbbell Palms-Down Wrist Curl~Seated_Dumbbell_Palms-Down_Wrist_Curl~3|Seated Dumbbell Palms-Up Wrist Curl~Seated_Dumbbell_Palms-Up_Wrist_Curl~3|Seated One-Arm Dumbbell Palms-Down Wrist Curl~Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl~3|Seated One-Arm Dumbbell Palms-Up Wrist Curl~Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl~3|Seated Palm-Up Barbell Wrist Curl~Seated_Palm-Up_Barbell_Wrist_Curl~3|Seated Palms-Down Barbell Wrist Curl~Seated_Palms-Down_Barbell_Wrist_Curl~3|Seated Triceps Press~Seated_Triceps_Press~3|Seated Two-Arm Palms-Up Low-Pulley Wrist Curl~Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl~3|Sled Overhead Triceps Extension~Sled_Overhead_Triceps_Extension~3|Smith Machine Close-Grip Bench Press~Smith_Machine_Close-Grip_Bench_Press~3|Speed Band Overhead Triceps~Speed_Band_Overhead_Triceps~3|Spider Curl~Spider_Curl~3|Standing Bent-Over One-Arm Dumbbell Triceps Extension~Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension~3|Standing Bent-Over Two-Arm Dumbbell Triceps Extension~Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension~3|Standing Biceps Cable Curl~Standing_Biceps_Cable_Curl~3|Standing Concentration Curl~Standing_Concentration_Curl~3|Standing Dumbbell Reverse Curl~Standing_Dumbbell_Reverse_Curl~3|Standing Dumbbell Triceps Extension~Standing_Dumbbell_Triceps_Extension~3|Standing Inner-Biceps Curl~Standing_Inner-Biceps_Curl~3|Standing Low-Pulley One-Arm Triceps Extension~Standing_Low-Pulley_One-Arm_Triceps_Extension~3|Standing Olympic Plate Hand Squeeze~Standing_Olympic_Plate_Hand_Squeeze~3|Standing One-Arm Cable Curl~Standing_One-Arm_Cable_Curl~3|Standing One-Arm Dumbbell Curl Over Incline Bench~Standing_One-Arm_Dumbbell_Curl_Over_Incline_Bench~3|Standing One-Arm Dumbbell Triceps Extension~Standing_One-Arm_Dumbbell_Triceps_Extension~3|Standing Overhead Barbell Triceps Extension~Standing_Overhead_Barbell_Triceps_Extension~3|Standing Palms-Up Barbell Behind The Back Wrist Curl~Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl~3|Standing Towel Triceps Extension~Standing_Towel_Triceps_Extension~3|Supine Chest Throw~Supine_Chest_Throw~3|Tate Press~Tate_Press~3|Tricep Dumbbell Kickback~Tricep_Dumbbell_Kickback~3|Triceps Overhead Extension with Rope~Triceps_Overhead_Extension_with_Rope~3|Triceps Pushdown~Triceps_Pushdown~3|Triceps Pushdown - Rope Attachment~Triceps_Pushdown_-_Rope_Attachment~3|Triceps Pushdown - V-Bar Attachment~Triceps_Pushdown_-_V-Bar_Attachment~3|Two-Arm Dumbbell Preacher Curl~Two-Arm_Dumbbell_Preacher_Curl~3|Weighted Bench Dip~Weighted_Bench_Dip~3|Wide-Grip Standing Barbell Curl~Wide-Grip_Standing_Barbell_Curl~3|Wrist Roller~Wrist_Roller~3|Wrist Rotations with Straight Bar~Wrist_Rotations_with_Straight_Bar~3|Zottman Curl~Zottman_Curl~3|Zottman Preacher Curl~Zottman_Preacher_Curl~3|Alternate Leg Diagonal Bound~Alternate_Leg_Diagonal_Bound~4|Alternating Hang Clean~Alternating_Hang_Clean~4|Backward Drag~Backward_Drag~4|Balance Board~Balance_Board~4|Ball Leg Curl~Ball_Leg_Curl~4|Band Good Morning~Band_Good_Morning~4|Band Good Morning (Pull Through)~Band_Good_Morning_Pull_Through~4|Band Hip Adductions~Band_Hip_Adductions~4|Barbell Full Squat~Barbell_Full_Squat~4|Barbell Glute Bridge~Barbell_Glute_Bridge~4|Barbell Hack Squat~Barbell_Hack_Squat~4|Barbell Hip Thrust~Barbell_Hip_Thrust~4|Barbell Lunge~Barbell_Lunge~4|Barbell Seated Calf Raise~Barbell_Seated_Calf_Raise~4|Barbell Side Split Squat~Barbell_Side_Split_Squat~4|Barbell Squat~Barbell_Squat~4|Barbell Squat To A Bench~Barbell_Squat_To_A_Bench~4|Barbell Step Ups~Barbell_Step_Ups~4|Barbell Walking Lunge~Barbell_Walking_Lunge~4|Bear Crawl Sled Drags~Bear_Crawl_Sled_Drags~4|Bench Jump~Bench_Jump~4|Bench Sprint~Bench_Sprint~4|Bodyweight Squat~Bodyweight_Squat~4|Bodyweight Walking Lunge~Bodyweight_Walking_Lunge~4|Box Jump (Multiple Response)~Box_Jump_Multiple_Response~4|Box Skip~Box_Skip~4|Box Squat~Box_Squat~4|Box Squat with Bands~Box_Squat_with_Bands~4|Box Squat with Chains~Box_Squat_with_Chains~4|Butt Lift (Bridge)~Butt_Lift_Bridge~4|Cable Deadlifts~Cable_Deadlifts~4|Cable Hip Adduction~Cable_Hip_Adduction~4|Calf Press~Calf_Press~4|Calf Press On The Leg Press Machine~Calf_Press_On_The_Leg_Press_Machine~4|Calf Raise On A Dumbbell~Calf_Raise_On_A_Dumbbell~4|Calf Raises - With Bands~Calf_Raises_-_With_Bands~4|Car Deadlift~Car_Deadlift~4|Carioca Quick Step~Carioca_Quick_Step~4|Chair Squat~Chair_Squat~4|Clean~Clean~4|Clean Deadlift~Clean_Deadlift~4|Clean from Blocks~Clean_from_Blocks~4|Clean Pull~Clean_Pull~4|Conan\'s Wheel~Conans_Wheel~4|Depth Jump Leap~Depth_Jump_Leap~4|Donkey Calf Raises~Donkey_Calf_Raises~4|Double Kettlebell Alternating Hang Clean~Double_Kettlebell_Alternating_Hang_Clean~4|Double Leg Butt Kick~Double_Leg_Butt_Kick~4|Downward Facing Balance~Downward_Facing_Balance~4|Dumbbell Clean~Dumbbell_Clean~4|Dumbbell Lunges~Dumbbell_Lunges~4|Dumbbell Rear Lunge~Dumbbell_Rear_Lunge~4|Dumbbell Seated Box Jump~Dumbbell_Seated_Box_Jump~4|Dumbbell Seated One-Leg Calf Raise~Dumbbell_Seated_One-Leg_Calf_Raise~4|Dumbbell Squat~Dumbbell_Squat~4|Dumbbell Squat To A Bench~Dumbbell_Squat_To_A_Bench~4|Dumbbell Step Ups~Dumbbell_Step_Ups~4|Elevated Back Lunge~Elevated_Back_Lunge~4|Fast Skipping~Fast_Skipping~4|Floor Glute-Ham Raise~Floor_Glute-Ham_Raise~4|Flutter Kicks~Flutter_Kicks~4|Frankenstein Squat~Frankenstein_Squat~4|Freehand Jump Squat~Freehand_Jump_Squat~4|Front Barbell Squat~Front_Barbell_Squat~4|Front Barbell Squat To A Bench~Front_Barbell_Squat_To_A_Bench~4|Front Box Jump~Front_Box_Jump~4|Front Cone Hops (or hurdle hops)~Front_Cone_Hops_or_hurdle_hops~4|Front Squat (Clean Grip)~Front_Squat_Clean_Grip~4|Front Squats With Two Kettlebells~Front_Squats_With_Two_Kettlebells~4|Glute Ham Raise~Glute_Ham_Raise~4|Glute Kickback~Glute_Kickback~4|Goblet Squat~Goblet_Squat~4|Good Morning~Good_Morning~4|Good Morning off Pins~Good_Morning_off_Pins~4|Hack Squat~Hack_Squat~4|Hang Clean~Hang_Clean~4|Hang Clean - Below the Knees~Hang_Clean_-_Below_the_Knees~4|Hang Snatch~Hang_Snatch~4|Hang Snatch - Below Knees~Hang_Snatch_-_Below_Knees~4|Hanging Bar Good Morning~Hanging_Bar_Good_Morning~4|Heaving Snatch Balance~Heaving_Snatch_Balance~4|Hip Extension with Bands~Hip_Extension_with_Bands~4|Hip Flexion with Band~Hip_Flexion_with_Band~4|Hip Lift with Band~Hip_Lift_with_Band~4|Hurdle Hops~Hurdle_Hops~4|Jefferson Squats~Jefferson_Squats~4|Jerk Dip Squat~Jerk_Dip_Squat~4|Kettlebell Dead Clean~Kettlebell_Dead_Clean~4|Kettlebell Hang Clean~Kettlebell_Hang_Clean~4|Kettlebell One-Legged Deadlift~Kettlebell_One-Legged_Deadlift~4|Kettlebell Pistol Squat~Kettlebell_Pistol_Squat~4|Knee Tuck Jump~Knee_Tuck_Jump~4|Kneeling Jump Squat~Kneeling_Jump_Squat~4|Kneeling Squat~Kneeling_Squat~4|Lateral Bound~Lateral_Bound~4|Lateral Box Jump~Lateral_Box_Jump~4|Lateral Cone Hops~Lateral_Cone_Hops~4|Leg Extensions~Leg_Extensions~4|Leg Lift~Leg_Lift~4|Leg Press~Leg_Press~4|Leverage Deadlift~Leverage_Deadlift~4|Linear 3-Part Start Technique~Linear_3-Part_Start_Technique~4|Linear Acceleration Wall Drill~Linear_Acceleration_Wall_Drill~4|Linear Depth Jump~Linear_Depth_Jump~4|Lunge Pass Through~Lunge_Pass_Through~4|Lunge Sprint~Lunge_Sprint~4|Lying Leg Curls~Lying_Leg_Curls~4|Lying Machine Squat~Lying_Machine_Squat~4|Monster Walk~Monster_Walk~4|Mountain Climbers~Mountain_Climbers~4|Moving Claw Series~Moving_Claw_Series~4|Muscle Snatch~Muscle_Snatch~4|Narrow Stance Hack Squats~Narrow_Stance_Hack_Squats~4|Narrow Stance Leg Press~Narrow_Stance_Leg_Press~4|Narrow Stance Squats~Narrow_Stance_Squats~4|Natural Glute Ham Raise~Natural_Glute_Ham_Raise~4|Olympic Squat~Olympic_Squat~4|One Leg Barbell Squat~One_Leg_Barbell_Squat~4|One-Arm Kettlebell Clean~One-Arm_Kettlebell_Clean~4|One-Arm Kettlebell Swings~One-Arm_Kettlebell_Swings~4|One-Arm Open Palm Kettlebell Clean~One-Arm_Open_Palm_Kettlebell_Clean~4|One-Arm Overhead Kettlebell Squats~One-Arm_Overhead_Kettlebell_Squats~4|One-Arm Side Deadlift~One-Arm_Side_Deadlift~4|One-Legged Cable Kickback~One-Legged_Cable_Kickback~4|Open Palm Kettlebell Clean~Open_Palm_Kettlebell_Clean~4|Overhead Squat~Overhead_Squat~4|Physioball Hip Bridge~Physioball_Hip_Bridge~4|Platform Hamstring Slides~Platform_Hamstring_Slides~4|Plie Dumbbell Squat~Plie_Dumbbell_Squat~4|Power Clean~Power_Clean~4|Power Clean from Blocks~Power_Clean_from_Blocks~4|Power Jerk~Power_Jerk~4|Power Snatch~Power_Snatch~4|Power Snatch from Blocks~Power_Snatch_from_Blocks~4|Power Stairs~Power_Stairs~4|Prone Manual Hamstring~Prone_Manual_Hamstring~4|Pull Through~Pull_Through~4|Quick Leap~Quick_Leap~4|Reverse Band Box Squat~Reverse_Band_Box_Squat~4|Reverse Band Power Squat~Reverse_Band_Power_Squat~4|Reverse Band Sumo Deadlift~Reverse_Band_Sumo_Deadlift~4|Reverse Hyperextension~Reverse_Hyperextension~4|Rickshaw Deadlift~Rickshaw_Deadlift~4|Rocket Jump~Rocket_Jump~4|Rocking Standing Calf Raise~Rocking_Standing_Calf_Raise~4|Romanian Deadlift~Romanian_Deadlift~4|Romanian Deadlift from Deficit~Romanian_Deadlift_from_Deficit~4|Sandbag Load~Sandbag_Load~4|Scissors Jump~Scissors_Jump~4|Seated Band Hamstring Curl~Seated_Band_Hamstring_Curl~4|Seated Calf Raise~Seated_Calf_Raise~4|Seated Leg Curl~Seated_Leg_Curl~4|Side Hop-Sprint~Side_Hop-Sprint~4|Side Standing Long Jump~Side_Standing_Long_Jump~4|Side to Side Box Shuffle~Side_to_Side_Box_Shuffle~4|Single Leg Butt Kick~Single_Leg_Butt_Kick~4|Single Leg Glute Bridge~Single_Leg_Glute_Bridge~4|Single Leg Push-off~Single_Leg_Push-off~4|Single-Cone Sprint Drill~Single-Cone_Sprint_Drill~4|Single-Leg High Box Squat~Single-Leg_High_Box_Squat~4|Single-Leg Hop Progression~Single-Leg_Hop_Progression~4|Single-Leg Lateral Hop~Single-Leg_Lateral_Hop~4|Single-Leg Leg Extension~Single-Leg_Leg_Extension~4|Single-Leg Stride Jump~Single-Leg_Stride_Jump~4|Sled Drag - Harness~Sled_Drag_-_Harness~4|Sled Push~Sled_Push~4|Smith Machine Calf Raise~Smith_Machine_Calf_Raise~4|Smith Machine Hang Power Clean~Smith_Machine_Hang_Power_Clean~4|Smith Machine Leg Press~Smith_Machine_Leg_Press~4|Smith Machine Pistol Squat~Smith_Machine_Pistol_Squat~4|Smith Machine Reverse Calf Raises~Smith_Machine_Reverse_Calf_Raises~4|Smith Machine Squat~Smith_Machine_Squat~4|Smith Machine Stiff-Legged Deadlift~Smith_Machine_Stiff-Legged_Deadlift~4|Smith Single-Leg Split Squat~Smith_Single-Leg_Split_Squat~4|Snatch~Snatch~4|Snatch Balance~Snatch_Balance~4|Snatch Deadlift~Snatch_Deadlift~4|Snatch from Blocks~Snatch_from_Blocks~4|Snatch Pull~Snatch_Pull~4|Speed Box Squat~Speed_Box_Squat~4|Speed Squats~Speed_Squats~4|Split Clean~Split_Clean~4|Split Jerk~Split_Jerk~4|Split Jump~Split_Jump~4|Split Snatch~Split_Snatch~4|Split Squat with Dumbbells~Split_Squat_with_Dumbbells~4|Squat Jerk~Squat_Jerk~4|Squat with Bands~Squat_with_Bands~4|Squat with Chains~Squat_with_Chains~4|Squat with Plate Movers~Squat_with_Plate_Movers~4|Squats - With Bands~Squats_-_With_Bands~4|Standing Barbell Calf Raise~Standing_Barbell_Calf_Raise~4|Standing Calf Raises~Standing_Calf_Raises~4|Standing Dumbbell Calf Raise~Standing_Dumbbell_Calf_Raise~4|Standing Leg Curl~Standing_Leg_Curl~4|Standing Long Jump~Standing_Long_Jump~4|Star Jump~Star_Jump~4|Step-up with Knee Raise~Step-up_with_Knee_Raise~4|Stiff-Legged Barbell Deadlift~Stiff-Legged_Barbell_Deadlift~4|Stiff-Legged Dumbbell Deadlift~Stiff-Legged_Dumbbell_Deadlift~4|Stride Jump Crossover~Stride_Jump_Crossover~4|Sumo Deadlift~Sumo_Deadlift~4|Sumo Deadlift with Bands~Sumo_Deadlift_with_Bands~4|Sumo Deadlift with Chains~Sumo_Deadlift_with_Chains~4|Suspended Split Squat~Suspended_Split_Squat~4|Thigh Abductor~Thigh_Abductor~4|Thigh Adductor~Thigh_Adductor~4|Tire Flip~Tire_Flip~4|Trap Bar Deadlift~Trap_Bar_Deadlift~4|Vertical Swing~Vertical_Swing~4|Weighted Jump Squat~Weighted_Jump_Squat~4|Weighted Sissy Squat~Weighted_Sissy_Squat~4|Weighted Squat~Weighted_Squat~4|Wide Stance Barbell Squat~Wide_Stance_Barbell_Squat~4|Wide Stance Stiff Legs~Wide_Stance_Stiff_Legs~4|Yoke Walk~Yoke_Walk~4|Zercher Squats~Zercher_Squats~4|3/4 Sit-Up~3_4_Sit-Up~5|Ab Crunch Machine~Ab_Crunch_Machine~5|Ab Roller~Ab_Roller~5|Advanced Kettlebell Windmill~Advanced_Kettlebell_Windmill~5|Air Bike~Air_Bike~5|Alternate Heel Touchers~Alternate_Heel_Touchers~5|Barbell Ab Rollout~Barbell_Ab_Rollout~5|Barbell Ab Rollout - On Knees~Barbell_Ab_Rollout_-_On_Knees~5|Barbell Rollout from Bench~Barbell_Rollout_from_Bench~5|Barbell Side Bend~Barbell_Side_Bend~5|Bent Press~Bent_Press~5|Bent-Knee Hip Raise~Bent-Knee_Hip_Raise~5|Bosu Ball Cable Crunch With Side Bends~Bosu_Ball_Cable_Crunch_With_Side_Bends~5|Bottoms Up~Bottoms_Up~5|Butt-Ups~Butt-Ups~5|Cable Crunch~Cable_Crunch~5|Cable Judo Flip~Cable_Judo_Flip~5|Cable Reverse Crunch~Cable_Reverse_Crunch~5|Cable Russian Twists~Cable_Russian_Twists~5|Cable Seated Crunch~Cable_Seated_Crunch~5|Cocoons~Cocoons~5|Cross-Body Crunch~Cross-Body_Crunch~5|Crunch - Hands Overhead~Crunch_-_Hands_Overhead~5|Crunch - Legs On Exercise Ball~Crunch_-_Legs_On_Exercise_Ball~5|Crunches~Crunches~5|Dead Bug~Dead_Bug~5|Decline Crunch~Decline_Crunch~5|Decline Oblique Crunch~Decline_Oblique_Crunch~5|Decline Reverse Crunch~Decline_Reverse_Crunch~5|Double Kettlebell Windmill~Double_Kettlebell_Windmill~5|Dumbbell Side Bend~Dumbbell_Side_Bend~5|Elbow to Knee~Elbow_to_Knee~5|Exercise Ball Crunch~Exercise_Ball_Crunch~5|Exercise Ball Pull-In~Exercise_Ball_Pull-In~5|Flat Bench Leg Pull-In~Flat_Bench_Leg_Pull-In~5|Flat Bench Lying Leg Raise~Flat_Bench_Lying_Leg_Raise~5|Frog Sit-Ups~Frog_Sit-Ups~5|Gorilla Chin/Crunch~Gorilla_Chin_Crunch~5|Hanging Leg Raise~Hanging_Leg_Raise~5|Hanging Pike~Hanging_Pike~5|Jackknife Sit-Up~Jackknife_Sit-Up~5|Janda Sit-Up~Janda_Sit-Up~5|Kettlebell Figure 8~Kettlebell_Figure_8~5|Kettlebell Pass Between The Legs~Kettlebell_Pass_Between_The_Legs~5|Kettlebell Windmill~Kettlebell_Windmill~5|Knee/Hip Raise On Parallel Bars~Knee_Hip_Raise_On_Parallel_Bars~5|Kneeling Cable Crunch With Alternating Oblique Twists~Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists~5|Landmine 180\'s~Landmine_180s~5|Leg Pull-In~Leg_Pull-In~5|Medicine Ball Full Twist~Medicine_Ball_Full_Twist~5|Oblique Crunches~Oblique_Crunches~5|Oblique Crunches - On The Floor~Oblique_Crunches_-_On_The_Floor~5|One-Arm High-Pulley Cable Side Bends~One-Arm_High-Pulley_Cable_Side_Bends~5|One-Arm Medicine Ball Slam~One-Arm_Medicine_Ball_Slam~5|Otis-Up~Otis-Up~5|Pallof Press~Pallof_Press~5|Pallof Press With Rotation~Pallof_Press_With_Rotation~5|Plank~Plank~5|Plate Twist~Plate_Twist~5|Press Sit-Up~Press_Sit-Up~5|Reverse Crunch~Reverse_Crunch~5|Rope Crunch~Rope_Crunch~5|Russian Twist~Russian_Twist~5|Seated Barbell Twist~Seated_Barbell_Twist~5|Seated Flat Bench Leg Pull-In~Seated_Flat_Bench_Leg_Pull-In~5|Seated Leg Tucks~Seated_Leg_Tucks~5|Side Bridge~Side_Bridge~5|Side Jackknife~Side_Jackknife~5|Sit-Up~Sit-Up~5|Sledgehammer Swings~Sledgehammer_Swings~5|Smith Machine Hip Raise~Smith_Machine_Hip_Raise~5|Spell Caster~Spell_Caster~5|Spider Crawl~Spider_Crawl~5|Standing Cable Lift~Standing_Cable_Lift~5|Standing Cable Wood Chop~Standing_Cable_Wood_Chop~5|Standing Rope Crunch~Standing_Rope_Crunch~5|Supine One-Arm Overhead Throw~Supine_One-Arm_Overhead_Throw~5|Supine Two-Arm Overhead Throw~Supine_Two-Arm_Overhead_Throw~5|Suspended Fallout~Suspended_Fallout~5|Suspended Reverse Crunch~Suspended_Reverse_Crunch~5|Tuck Crunch~Tuck_Crunch~5|Weighted Ball Side Bend~Weighted_Ball_Side_Bend~5|Weighted Crunches~Weighted_Crunches~5|Weighted Sit-Ups - With Bands~Weighted_Sit-Ups_-_With_Bands~5|Wind Sprints~Wind_Sprints~5|Bicycling~Bicycling~6|Bicycling, Stationary~Bicycling_Stationary~6|Elliptical Trainer~Elliptical_Trainer~6|Jogging, Treadmill~Jogging_Treadmill~6|Prowler Sprint~Prowler_Sprint~6|Recumbent Bike~Recumbent_Bike~6|Rope Jumping~Rope_Jumping~6|Rowing, Stationary~Rowing_Stationary~6|Running, Treadmill~Running_Treadmill~6|Skating~Skating~6|Stairmaster~Stairmaster~6|Step Mill~Step_Mill~6|Trail Running/Walking~Trail_Running_Walking~6|Walking, Treadmill~Walking_Treadmill~6'.split('|').map(function(r){var p=r.split('~');return {n:p[0],id:p[1],g:GROUPS[+p[2]]}});
+  var PICS=LIB.map(function(x){return x.id});
+  var DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function X(n,m,img,k,sets){var s=sets||[];while(s.length<k)s.push(['','']);return {n:n,m:m,img:img,sets:s}}
+  var DEFP=[
+    {id:'p1',name:'Chest + Back + Abs',days:[1,4],ex:[
+      Object.assign(X('Bench Press (Barbell)','Chest','Barbell_Bench_Press_-_Medium_Grip',3,[[10,12],[20,10],[30,3]]),{rests:[60,60,120]}),
+      Object.assign(X('Lat Pulldown (Cable)','Back','Wide-Grip_Lat_Pulldown',3,[[66,15],[73,15],[79,8]]),{rests:[120,120,120]}),
+      X('Incline Bench Press (Dumbbell)','Chest','Incline_Dumbbell_Press',3),
+      X('Bent Over One Arm Row (Dumbbell)','Back','One-Arm_Dumbbell_Row',3),
+      X('Chest Fly','Chest','Butterfly',3),
+      X('Seated Row (Cable)','Back','Seated_Cable_Rows',3),
+      X('Cable Crossover','Chest','Cable_Crossover',3),
+      X('Straight Arm Cable Pulldown','Back','Straight-Arm_Pulldown',2),
+      X('Plank','Core','Plank',1),
+      X('Crunch','Core','Crunches',1),
+      X('Bicycle Crunch','Core','Air_Bike',1)]},
+    {id:'p2',name:'Biceps + Triceps + Core',days:[2,5],ex:[
+      X('Bicep Curl (Cable)','Arms','Standing_Biceps_Cable_Curl',3),
+      X('Triceps Pushdown (Cable - Straight Bar)','Arms','Triceps_Pushdown',3),
+      X('Incline Curl (Dumbbell)','Arms','Incline_Dumbbell_Curl',3),
+      X('Triceps Extension (Cable)','Arms','Cable_Rope_Overhead_Triceps_Extension',3),
+      X('Preacher Curl (Machine)','Arms','Machine_Preacher_Curls',3),
+      X('Triceps Extension (Barbell)','Arms','Standing_Overhead_Barbell_Triceps_Extension',3),
+      X('Hammer Curl (Dumbbell)','Arms','Hammer_Curls',3),
+      X('Triceps Extension (Machine)','Arms','Machine_Triceps_Extension',3),
+      X('Seated Palms Up Wrist Curl (Dumbbell)','Arms','Seated_Dumbbell_Palms-Up_Wrist_Curl',3),
+      X('Cable Crunch','Core','Cable_Crunch',1),
+      X('V Up','Core','Jackknife_Sit-Up',1),
+      X('Russian Twist','Core','Russian_Twist',1)]},
+    {id:'p3',name:'Legs + Shoulders + Core',days:[3,6],ex:[
+      X('Squat (Smith Machine)','Legs','Smith_Machine_Squat',1),
+      X('Calf Press on Leg Press','Legs','Calf_Press_On_The_Leg_Press_Machine',1),
+      X('Leg Extension (Machine)','Legs','Leg_Extensions',1),
+      X('Lying Leg Curl (Machine)','Legs','Lying_Leg_Curls',1),
+      X('Standing Calf Raise (Machine)','Legs','Standing_Calf_Raises',1),
+      X('Hip Abductor (Machine)','Legs','Thigh_Abductor',1),
+      X('Seated Leg Curl (Machine)','Legs','Seated_Leg_Curl',1),
+      X('Shoulder Press (Machine)','Shoulders','Machine_Shoulder_Military_Press',3),
+      X('Lateral Raise (Dumbbell)','Shoulders','Side_Lateral_Raise',3),
+      X('Reverse Fly (Machine)','Shoulders','Reverse_Machine_Flyes',3),
+      X('Face Pull (Cable)','Shoulders','Face_Pull',3),
+      X('Shrug (Dumbbell)','Shoulders','Dumbbell_Shrug',3),
+      X('Lateral Raise (Cable)','Shoulders','Cable_Seated_Lateral_Raise',1),
+      X('Flat Leg Raise','Core','Flat_Bench_Lying_Leg_Raise',1)]}
+  ];
+  var plans=ld('gymplans',null);
+  if(!Array.isArray(plans)||!plans.length){plans=JSON.parse(JSON.stringify(DEFP));sv('gymplans',plans)}
+  var wlog=ld('gymwlog',{}),wEdit=false,wPid=null,picFor=-1;
+  var RSTEPS=[30,45,60,90,120,150,180,240,300];
+  function restOf(pe,j){return (pe.rests&&pe.rests[j])||90}
+  function mmss(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+(t%60<10?'0':'')+t%60}
+  function savePlans(){sv('gymplans',plans)}
+  function saveW(){Object.keys(wlog).forEach(function(k){var s=wlog[k];if(!s.ex.some(function(e){return e.sets.some(function(x){return x.d})})&&!s.keep)delete wlog[k]});sv('gymwlog',wlog);HC=null}
+  function plan(){return plans.filter(function(p){return p.id===wPid})[0]}
+  function wKey(){return iso(new Date())+'|'+wPid}
+  function prevSets(name,before){var L=(H().ex[name]||[]);for(var i=L.length-1;i>=0;i--)if(L[i].d<before)return {d:L[i].d,s:L[i].sets.map(function(x){return [x.w,x.r]})};return null}
+  // Best suggestion for set j: the newest day this set was done (Strong or this app), else the plan's numbers
+  function prevSet(name,j,before){var L=(H().ex[name]||[]);for(var i=L.length-1;i>=0;i--)if(L[i].d<before&&L[i].sets[j])return [L[i].sets[j].w,L[i].sets[j].r];return null}
+  function suggest(pe,j,td){var v=prevSet(pe.n,j,td);if(v)return v;var t=pe.sets[j];if(t&&t[0]!=='')return t;if(j>0)return suggest(pe,j-1,td);return ['','']}
+  function freshEx(e,td){
+    var out=[];for(var i=0;i<e.sets.length;i++){var v=suggest(e,i,td);out.push({w:v[0],r:v[1],d:false})}
+    return {n:e.n,sets:out};
+  }
+  function session(create){
+    var k=wKey(),s=wlog[k],p=plan();if(!p)return null;
+    if(!s){s={p:p.id,name:p.name,ex:[]};if(create)wlog[k]=s}
+    var td=k.slice(0,10),old={};s.ex.forEach(function(e){old[e.n]=e});
+    s.name=p.name;s.ex=p.ex.map(function(e){return old[e.n]||freshEx(e,td)});
+    return s;
+  }
+  function pickToday(){var wd=new Date().getDay();var p=plans.filter(function(p){return (p.days||[]).indexOf(wd)>=0})[0];wPid=p?p.id:null}
+  function picUrl(id,n){return IMG+encodeURIComponent(id).replace(/%2F/g,'/')+'/'+(n||0)+'.jpg'}
+  function thumb(e){
+    return e.img?'<img class="pic" loading="lazy" src="'+picUrl(e.img,0)+'" data-img="'+esc(e.img)+'" data-f="0" data-l="'+esc((e.n||'?').charAt(0).toUpperCase())+'" alt="'+esc(e.n)+'. Tap to see the movement.">':'<span class="ph">'+esc((e.n||'?').charAt(0).toUpperCase())+'</span>';
+  }
+  document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&(t.classList.contains('pic')||t.closest('.pk'))){var sp=document.createElement('span');sp.className='ph';sp.textContent=t.dataset.l||'?';t.replaceWith(sp)}},true);
+  function renderW(){
+    $('wTabs').innerHTML=plans.map(function(p){return '<button type="button" data-p="'+esc(p.id)+'" aria-pressed="'+(p.id===wPid)+'">'+esc(p.name)+'<small>'+(p.days||[]).map(function(d){return DAYN[d]}).join(' · ')+'</small></button>'}).join('');
+    $('wEditBtn').textContent=wEdit?'Done editing':'Edit plan';
+    $('wPlanEdit').hidden=!wEdit;
+    var p=plan();
+    if(!p){$('wHead').innerHTML='<p class="rest-day">Rest day today. Pick a workout above if you are training.</p>';$('wList').innerHTML='';$('wFoot').hidden=true;return}
+    var s=session(false),td=iso(new Date());
+    var done=0,tot=0;s.ex.forEach(function(e){e.sets.forEach(function(x){tot++;if(x.d)done++})});
+    $('wHead').innerHTML='<div class="wh"><b>'+esc(p.name)+'</b><span>'+done+' of '+tot+' sets done</span></div>'+(s.start?'':'<button type="button" class="btn" id="wStart" style="width:100%;padding:14px;font-size:18px;margin-top:10px">▶ Start workout</button>')+'<div class="t"><i style="width:'+(tot?done/tot*100:0)+'%;background:#10b981"></i></div>';
+    if(wEdit){
+      $('wpName').value=p.name;
+      $('wpDays').innerHTML=DAYN.map(function(n,i){return '<button type="button" data-d="'+i+'" aria-pressed="'+((p.days||[]).indexOf(i)>=0)+'">'+n+'</button>'}).join('');
+    }
+    $('wList').innerHTML=p.ex.map(function(pe,i){
+      var e=s.ex[i],pv=prevSets(pe.n,td);
+      var h='<div class="ex" data-x="'+i+'"><div class="exh">'+thumb(pe,i)+'<div><b>'+esc(pe.n)+'</b><small>'+esc(pe.m||'')+(pv?' · Last time '+new Date(pv.d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'')+'</small></div></div>';
+      if(!wEdit&&e.skip){return h.replace('class="ex"','class="ex skipped"')+'<div class="eb"><span class="skp">Skipped today</span><button type="button" class="btn ghost" data-a="unskip">Undo skip</button></div></div>'}
+      if(wEdit){
+        h+='<div class="ed"><input class="en" value="'+esc(pe.n)+'" aria-label="Exercise name"><input class="em" value="'+esc(pe.m||'')+'" placeholder="Muscle" aria-label="Muscle group">'+
+          '<div class="eb"><button type="button" class="btn ghost" data-a="up" aria-label="Move up">↑</button><button type="button" class="btn ghost" data-a="dn" aria-label="Move down">↓</button><button type="button" class="btn ghost" data-a="pic">Picture</button><button type="button" class="btn ghost" data-a="del">Remove</button></div>'+
+          '<div class="eb"><span>Sets: <b>'+pe.sets.length+'</b></span><button type="button" class="btn ghost" data-a="s-" aria-label="One set less">−</button><button type="button" class="btn ghost" data-a="s+" aria-label="One set more">+</button></div></div>';
+      }else{
+        h+='<div class="srow sh"><span>Set</span><span>Previous</span><span>kg</span><span>Reps</span><span></span></div>';
+        e.sets.forEach(function(x,j){
+          var sg=prevSet(pe.n,j,td)||(pe.sets[j]&&pe.sets[j][0]!==''?pe.sets[j]:null),pvs=sg?sg[0]+' kg × '+sg[1]:'–';
+          h+='<div class="srow'+(x.d?' done':'')+'" data-s="'+j+'"><span class="sn">'+(j+1)+'</span><span class="pv">'+esc(pvs)+'</span><button type="button" class="val" data-a="set" aria-label="Set '+(j+1)+': '+esc(x.w===''?'no':x.w)+' kg. Tap to change">'+(x.w===''?'–':esc(x.w))+'</button><button type="button" class="val" data-a="set" aria-label="Set '+(j+1)+': '+esc(x.r===''?'no':x.r)+' reps. Tap to change">'+(x.r===''?'–':esc(x.r))+'</button><button type="button" class="ok" aria-label="Set '+(j+1)+' done" aria-pressed="'+!!x.d+'">✓</button></div>';
+          var nx=e.sets[j+1],took=(x.d&&x.t&&nx&&nx.d&&nx.t&&nx.t>x.t)?'time between sets '+mmss((nx.t-x.t)/1000):'';
+          h+='<div class="rdiv"><i></i><button type="button" class="rb" data-a="rt" data-d="-15" data-s="'+j+'" aria-label="Rest after set '+(j+1)+' 15 seconds shorter">−</button><button type="button" class="rv" data-a="rset" data-s="'+j+'" aria-label="Change rest after set '+(j+1)+'">Rest '+mmss(restOf(pe,j))+'</button><button type="button" class="rb" data-a="rt" data-d="15" data-s="'+j+'" aria-label="Rest after set '+(j+1)+' 15 seconds longer">+</button>'+(took?'<small>'+took+'</small>':'')+'<i></i></div>';
+        });
+        h+='<div class="eb"><button type="button" class="btn ghost" data-a="add">+ Add set</button>'+(e.sets.length>1?'<button type="button" class="btn ghost" data-a="rm">Remove last set</button>':'')+'<button type="button" class="btn ghost" data-a="skip">Skip exercise</button><button type="button" class="btn ghost" data-a="hist">History and records</button></div>';
+      }
+      return h+'</div>';
+    }).join('')||'<p class="note">No exercises yet. Tap Edit plan to add some.</p>';
+    $('wFoot').hidden=wEdit;
+  }
+  function touch(){var s=session(true);return s}
+  $('wTabs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;wPid=b.dataset.p;renderW()});
+  $('wEditBtn').addEventListener('click',function(){wEdit=!wEdit;if(!wEdit)$('picBox').hidden=true;renderW()});
+  $('wList').addEventListener('click',function(e){
+    var img=e.target.closest('img.pic');
+    if(img){var f=img.dataset.f==='0'?'1':'0';img.dataset.f=f;img.src=picUrl(img.dataset.img,f);return}
+    var b=e.target.closest('button');if(!b)return;
+    var card=b.closest('.ex'),i=+card.dataset.x,p=plan(),a=b.dataset.a;
+    if(b.classList.contains('ok')){
+      var s=touch(),j=+b.closest('.srow').dataset.s,x=s.ex[i].sets[j];
+      x.d=!x.d;if(x.d)markDone(s,i,j);saveW();renderW();if(x.d)startRest(restOf(p.ex[i],j),p.ex[i].n,j);return;
+    }
+    if(a==='skip'||a==='unskip'){var sk=touch();sk.ex[i].skip=a==='skip';if(a==='skip')sk.ex[i].sets.forEach(function(x){x.d=false});sk.keep=true;saveW();renderW();return}
+    if(a==='hist'){openEx(p.ex[i].n);return}
+    if(a==='rset'){openRest(i,+b.dataset.s);return}
+    if(a==='rt'){var j0=+b.dataset.s,pe=p.ex[i];pe.rests=pe.rests||[];pe.rests[j0]=Math.max(15,Math.min(600,restOf(pe,j0)+(+b.dataset.d)));savePlans();renderW();return}
+    if(a==='set'){openSet(i,+b.closest('.srow').dataset.s);return}
+    if(a==='add'||a==='rm'){var s2=touch(),ss=s2.ex[i].sets;if(a==='add'){var l=ss[ss.length-1]||{w:'',r:''},sg2=prevSet(p.ex[i].n,ss.length,iso(new Date()));ss.push({w:sg2?sg2[0]:l.w,r:sg2?sg2[1]:l.r,d:false})}else if(ss.length>1)ss.pop();s2.keep=true;saveW();renderW();return}
+    if(a==='up'&&i>0){p.ex.splice(i-1,0,p.ex.splice(i,1)[0])}
+    else if(a==='dn'&&i<p.ex.length-1){p.ex.splice(i+1,0,p.ex.splice(i,1)[0])}
+    else if(a==='del'){if(!confirm('Remove '+p.ex[i].n+' from this workout?'))return;p.ex.splice(i,1)}
+    else if(a==='s+'){p.ex[i].sets.push(['',''])}
+    else if(a==='s-'){if(p.ex[i].sets.length>1)p.ex[i].sets.pop()}
+    else if(a==='pic'){openLib('pic',i);return}
+    else return;
+    savePlans();renderW();
+  });
+  $('wList').addEventListener('change',function(e){
+    var t=e.target,card=t.closest('.ex');if(!card)return;var i=+card.dataset.x,p=plan();
+    if(t.classList.contains('kg')||t.classList.contains('rp')){
+      var s=touch(),j=+t.closest('.srow').dataset.s,x=s.ex[i].sets[j];
+      if(t.classList.contains('kg'))x.w=t.value===''?'':+t.value;else x.r=t.value===''?'':+t.value;
+      s.keep=true;saveW();return;
+    }
+    if(t.classList.contains('en')){
+      var nn=t.value.trim();if(!nn){t.value=p.ex[i].n;return}
+      var on=p.ex[i].n;p.ex[i].n=nn;
+      Object.keys(wlog).forEach(function(k){wlog[k].ex.forEach(function(x){if(x.n===on)x.n=nn})});saveW();savePlans();renderW();
+    }
+    if(t.classList.contains('em')){p.ex[i].m=t.value.trim();savePlans()}
+  });
+  // Plan settings
+  $('wpName').addEventListener('change',function(){var p=plan(),v=this.value.trim();if(p&&v){p.name=v;savePlans();renderW()}});
+  $('wpDays').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=plan(),d=+b.dataset.d;p.days=p.days||[];var k=p.days.indexOf(d);if(k>=0)p.days.splice(k,1);else{plans.forEach(function(o){if(o.days)o.days=o.days.filter(function(x){return x!==d})});p.days.push(d);p.days.sort()}savePlans();renderW()});
+  $('wpAddEx').addEventListener('click',function(){
+    var p=plan(),n=$('wpExN').value.trim();if(!p||!n)return;
+    var k=Math.max(1,Math.min(10,+$('wpExS').value||3));
+    p.ex.push(X(n,$('wpExM').value.trim(),guessPic(n),k));savePlans();
+    $('wpExN').value='';$('wpExM').value='';renderW();
+  });
+  $('wpNew').addEventListener('click',function(){var id='p'+Date.now();plans.push({id:id,name:'New workout',days:[],ex:[]});wPid=id;savePlans();renderW();$('wpName').focus();$('wpName').select()});
+  $('wpDel').addEventListener('click',function(){var p=plan();if(!p||!confirm('Delete the whole workout "'+p.name+'"? Your past logs are kept.'))return;plans=plans.filter(function(x){return x!==p});savePlans();pickToday();if(!wPid&&plans[0])wPid=plans[0].id;renderW()});
+  $('wpReset').addEventListener('click',function(){if(!confirm('Go back to the original 3-day plan? Your past logs are kept.'))return;plans=JSON.parse(JSON.stringify(DEFP));savePlans();pickToday();renderW()});
+  function guessPic(n){
+    var w=n.toLowerCase().replace(/\(.*?\)/g,' ').split(/[^a-z]+/).filter(function(x){return x.length>2});
+    var best=null,bs=0;PICS.forEach(function(id){var l=id.toLowerCase(),sc=0;w.forEach(function(x){if(l.indexOf(x)>=0)sc++});if(sc>bs){bs=sc;best=id}});
+    return bs>=Math.min(2,w.length)?best:'';
+  }
+  var picMode='pic',picG='';
+  function openLib(mode,i){picMode=mode;picFor=i;picG='';$('picQ').value='';$('picTitle').textContent=mode==='add'?'Add an exercise':'Choose a picture';renderPics();$('picBox').hidden=false}
+  function renderPics(){
+    $('picG').innerHTML=['All'].concat(GROUPS).map(function(g){return '<button type="button" data-g="'+(g==='All'?'':g)+'" aria-pressed="'+((g==='All'?'':g)===picG)+'">'+g+'</button>'}).join('');
+    var q=$('picQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var list=LIB.filter(function(x){var l=x.n.toLowerCase();return (!picG||x.g===picG)&&q.every(function(w){return l.indexOf(w)>=0})});
+    var more=list.length>60;list=list.slice(0,60);
+    $('picList').innerHTML=(picMode==='pic'?'<button type="button" class="pk" data-k="-1"><span class="ph">–</span><span>No picture</span></button>':'')+list.map(function(x){return '<button type="button" class="pk" data-k="'+LIB.indexOf(x)+'"><img loading="lazy" src="'+picUrl(x.id,0)+'" alt="" data-l="'+esc(x.n.charAt(0))+'"><span>'+esc(x.n)+'</span><small>'+x.g+'</small></button>'}).join('')||'<p class="note">Nothing found. Try another word, like curl or press.</p>';
+    $('picMore').textContent=more?'Showing the first 60. Type a word to find more.':'';
+  }
+  $('wpLib').addEventListener('click',function(){openLib('add',-1)});
+  $('picQ').addEventListener('input',renderPics);
+  $('picG').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;picG=b.dataset.g;renderPics()});
+  $('picClose').addEventListener('click',function(){$('picBox').hidden=true});
+  $('picList').addEventListener('click',function(e){
+    var b=e.target.closest('.pk');if(!b)return;var p=plan(),k=+b.dataset.k,x=LIB[k];if(!p)return;
+    if(picMode==='add'){
+      p.ex.push(X(x.n,x.g,x.id,Math.max(1,Math.min(10,+$('wpExS').value||3))));savePlans();
+      $('picBox').hidden=true;renderW();$('wMsg').textContent='';
+      var cards=document.querySelectorAll('#wList .ex');if(cards.length)cards[cards.length-1].scrollIntoView({behavior:'smooth',block:'center'});
+      return;
+    }
+    if(p.ex[picFor]){p.ex[picFor].img=k<0?'':x.id;savePlans()}
+    $('picBox').hidden=true;renderW();
+  });
+
+  // Set editor sheet: big buttons, no typing needed
+  var setI=-1,setJ=-1;
+  function curSet(){var s=touch();return s.ex[setI]&&s.ex[setI].sets[setJ]}
+  function showSet(){var x=curSet();if(!x)return;$('svW').value=x.w;$('svR').value=x.r}
+  function openSet(i,j){setI=i;setJ=j;var p=plan();$('setTitle').textContent=p.ex[i].n+' · Set '+(j+1);showSet();$('setBox').hidden=false}
+  function num(v){v=String(v).replace(',','.');return v===''||isNaN(+v)?'':Math.round(+v*100)/100}
+  $('setBox').addEventListener('click',function(e){
+    if(e.target===$('setBox')){$('setBox').hidden=true;renderW();return}
+    var b=e.target.closest('button');if(!b)return;var x=curSet();if(!x)return;
+    if(b.dataset.w){x.w=Math.max(0,Math.round(((+x.w||0)+(+b.dataset.w))*100)/100)}
+    else if(b.dataset.r){x.r=Math.max(0,(+x.r||0)+(+b.dataset.r))}
+    else if(b.id==='setOk'||b.id==='setDone'){
+      x.w=num($('svW').value);x.r=num($('svR').value);
+      if(b.id==='setDone'&&!x.d){x.d=true;markDone(wlog[wKey()]||touch(),setI,setJ)}
+      var s=wlog[wKey()];if(s)s.keep=true;saveW();$('setBox').hidden=true;renderW();
+      if(b.id==='setDone')startRest(restOf(plan().ex[setI],setJ),plan().ex[setI].n,setJ);return;
+    }else return;
+    var s2=wlog[wKey()];if(s2)s2.keep=true;saveW();showSet();
+  });
+  ['svW','svR'].forEach(function(id){$(id).addEventListener('input',function(){var x=curSet();if(!x)return;if(id==='svW')x.w=num(this.value);else x.r=num(this.value);var s=wlog[wKey()];if(s)s.keep=true;saveW()})});
+  function markDone(s,i,j){var now=Date.now(),x=s.ex[i].sets[j];x.t=now;if(!s.start)s.start=now;
+}
+
+  // Start workout + sticky clock
+  document.addEventListener('click',function(e){if(e.target&&e.target.id==='wStart'){var s=touch();s.start=Date.now();s.keep=true;delete s.fin;saveW();renderW();tickClock()}});
+  function tickClock(){
+    var bar=$('wTop');if(!bar)return;
+    var s=wPid&&!$('tabWork').hidden&&wlog[wKey()];
+    if(!s||!s.start){bar.hidden=true;return}
+    bar.hidden=false;var end=s.fin?Date.parse(s.fin):Date.now();
+    $('wTopT').textContent=mmss((end-s.start)/1000);
+    $('wTopL').textContent=s.fin?'Workout finished':'Workout time';
+  }
+  setInterval(tickClock,1000);
+  // Rest editor
+  var rI=-1,rJ=-1;
+  function openRest(i,j){rI=i;rJ=j;var pe=plan().ex[i];$('rsTitle').textContent='Rest after '+pe.n+' set '+(j+1);showRest();$('restBox').hidden=false}
+  function showRest(){var v=restOf(plan().ex[rI],rJ);$('rsVal').textContent=mmss(v);[].forEach.call(document.querySelectorAll('#rsPre button'),function(b){b.setAttribute('aria-pressed',+b.dataset.v===v)})}
+  function setRest(v){var pe=plan().ex[rI];pe.rests=pe.rests||[];pe.rests[rJ]=Math.max(15,Math.min(600,v));savePlans();showRest()}
+  $('restBox').addEventListener('click',function(e){
+    if(e.target===$('restBox')){$('restBox').hidden=true;renderW();return}
+    var b=e.target.closest('button');if(!b)return;var p=plan(),pe=p.ex[rI],v=restOf(pe,rJ);
+    if(b.dataset.v)setRest(+b.dataset.v);
+    else if(b.dataset.d)setRest(v+(+b.dataset.d));
+    else if(b.id==='rsEx'){pe.rests=pe.sets.map(function(){return v});savePlans();$('rsMsg').textContent='Done: every set of this exercise rests '+mmss(v)+'.'}
+    else if(b.id==='rsAll'){p.ex.forEach(function(x){x.rests=x.sets.map(function(){return v})});savePlans();$('rsMsg').textContent='Done: every set in this workout rests '+mmss(v)+'.'}
+    else if(b.id==='rsClose'){$('restBox').hidden=true;$('rsMsg').textContent='';renderW()}
+  });
+  // Rest timer (big, stays on screen)
+  var restT=null,restEnd=0,restTot=90,actx=null,restInfo='';
+  function beep(){try{if(!actx)return;[0,.5,1].forEach(function(d){var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.value=.25;o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.3)})}catch(e){}if(navigator.vibrate)navigator.vibrate([300,200,300,200,300])}
+  function startRest(sec,name,j){
+    try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume()}catch(e){}
+    restTot=sec||90;restEnd=Date.now()+restTot*1000;
+    var p=plan(),pe=p&&p.ex.filter(function(x){return x.n===name})[0];
+    restInfo=pe&&j<pe.sets.length-1?'Next: '+name+' · set '+(j+2):'Next exercise';
+    $('restN').textContent=restInfo;$('rest').classList.remove('go');$('rest').hidden=false;tick();clearInterval(restT);restT=setInterval(tick,250);
+  }
+  function tick(){
+    var left=(restEnd-Date.now())/1000;
+    $('restT').textContent=mmss(Math.ceil(left));
+    $('restBar').style.width=Math.max(0,Math.min(100,left/restTot*100))+'%';
+    if(left<=0){clearInterval(restT);beep();$('restT').textContent='Go!';$('restN').textContent='Rest is over. '+restInfo;$('rest').classList.add('go');setTimeout(function(){if(Date.now()>=restEnd+5000)$('rest').hidden=true},6000)}
+  }
+  $('rest').addEventListener('click',function(e){var a=e.target.dataset&&e.target.dataset.r;if(!a)return;
+    if(a==='skip'){clearInterval(restT);$('rest').hidden=true;return}
+    var d=+a;restEnd+=d*1000;restTot=Math.max(1,restTot+d);clearInterval(restT);restT=setInterval(tick,250);$('rest').classList.remove('go');tick();
+  });
+  // Workout clock
+  setInterval(function(){
+    var el=$('wClock');if(!el||$('tabWork').hidden)return;
+    var s=wPid&&wlog[wKey()];
+    if(!s||!s.start){el.textContent='';return}
+    var end=s.fin?Date.parse(s.fin):Date.now();
+    el.textContent=(s.fin?'Total time ':'Workout time ')+mmss((end-s.start)/1000);
+  },1000);
+  $('wFinish').addEventListener('click',function(){
+    if(!plan())return;
+    var s=touch();s.keep=true;if(!s.start)s.start=Date.now();s.fin=new Date().toISOString();
+    var done=0,skipped=0;s.ex.forEach(function(e){var d=e.sets.filter(function(x){return x.d}).length;done+=d;if(!d)skipped++});
+    saveW();clearInterval(restT);$('rest').hidden=true;renderW();
+    $('wMsg').textContent='Workout saved: '+done+' set(s) done'+(skipped?', '+skipped+' exercise(s) skipped':'')+'.'+(function(){var r=newPRs();return r.length?' New records: '+r.join('; ')+'!':''})()+(cid()?' Sending to Google Drive…':'');
+    if(cid())driveSave('save');
+  });
+  function workoutRows(){
+    var rows=[['Date','Workout','Exercise','Set','kg','Reps','Seconds','Volume (kg)','From']];
+    H().all.forEach(function(s){s.ex.forEach(function(e){e.sets.forEach(function(x,j){rows.push([s.d,s.name,e.n,j+1,x.w,x.r,x.sec||'',x.w*x.r,s.src==='strong'?'Strong':'This app'])})})});
+    return rows;
+  }
+
+  // ---------- History, records and progress (can read a Strong CSV export) ----------
+  var hist=ld('gymhist',[]);if(!Array.isArray(hist))hist=[];
+  var wView='train',HC=null,hShow=15,exName='',exMet='';
+  function parseCSV(t){
+    var rows=[],row=[],f='',q=false,c;t=String(t).replace(/^﻿/,'');
+    for(var i=0;i<t.length;i++){c=t[i];
+      if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+      else if(c==='"')q=true;
+      else if(c===','){row.push(f);f=''}
+      else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+      else f+=c}
+    if(f!==''||row.length){row.push(f);rows.push(row)}
+    return rows;
+  }
+  function durMin(s){var h=/(\d+)h/.exec(s),m=/(\d+)m/.exec(s);var v=(h?+h[1]*60:0)+(m?+m[1]:0);return v>0&&v<=300?v:null}
+  function fromStrong(txt){
+    var R=parseCSV(txt);if(R.length<2)return null;
+    var Hd=R[0].map(function(x){return x.trim()}),ix=function(n){return Hd.indexOf(n)};
+    var iD=ix('Date'),iW=ix('Workout Name'),iDu=ix('Duration'),iE=ix('Exercise Name'),iS=ix('Set Order'),iKg=ix('Weight'),iR=ix('Reps'),iSec=ix('Seconds'),iDi=ix('Distance'),iN=ix('Notes');
+    if(iD<0||iE<0||iS<0||iKg<0||iR<0)return null;
+    var by={},out=[];
+    R.slice(1).forEach(function(r){
+      if(r.length<5||!r[iD]||!/^\d{4}-\d\d-\d\d/.test(r[iD]))return;
+      var k=r[iD].trim(),s=by[k];
+      if(!s){s=by[k]={id:'s'+k,dt:k,d:k.slice(0,10),name:(r[iW]||'Workout').trim(),dur:durMin(r[iDu]||''),ex:[],src:'strong'};out.push(s)}
+      var n=(r[iE]||'').trim();if(!n)return;
+      var e=s.ex[s.ex.length-1];
+      if(!e||e.n!==n){e={n:n,sets:[]};s.ex.push(e)}
+      if(/rest/i.test(r[iS])){var rs=+r[iSec]||0;if(e.sets.length&&rs){e.rests=e.rests||[];e.rests[e.sets.length-1]=rs}return}
+      var x={w:+r[iKg]||0,r:+r[iR]||0},sc=iSec>=0?+r[iSec]||0:0,di=iDi>=0?+r[iDi]||0:0;if(sc)x.sec=sc;if(di)x.km=di;
+      e.sets.push(x);if(iN>=0&&r[iN]&&r[iN].trim())e.note=r[iN].trim();
+    });
+    out.forEach(function(s){s.ex=s.ex.filter(function(e){return e.sets.length})});
+    out=out.filter(function(s){return s.ex.length});
+    out.sort(function(a,b){return a.dt<b.dt?-1:a.dt>b.dt?1:0});
+    return out;
+  }
+  function appSessions(){
+    var out=[];Object.keys(wlog).forEach(function(k){var s=wlog[k];
+      var ex=s.ex.map(function(e){return {n:e.n,sets:e.sets.filter(function(x){return x.d}).map(function(x){return {w:+x.w||0,r:+x.r||0}})}}).filter(function(e){return e.sets.length});
+      if(!ex.length)return;
+      var tm=s.start?new Date(s.start).toTimeString().slice(0,8):'12:00:00';
+      out.push({id:'a'+k,key:k,dt:k.slice(0,10)+' '+tm,d:k.slice(0,10),name:s.name||'Workout',dur:s.start&&s.fin?Math.max(1,Math.round((Date.parse(s.fin)-s.start)/60000)):null,ex:ex,src:'app'})});
+    return out;
+  }
+  function orm(x){return x.w>0&&x.r>0?Math.round((x.r===1?x.w:x.w*(1+x.r/30))*10)/10:0}
+  function H(){
+    if(HC)return HC;
+    var all=hist.concat(appSessions()).sort(function(a,b){return a.dt<b.dt?-1:a.dt>b.dt?1:0});
+    var ex={},best={};
+    all=all.map(function(s0){
+      var s=Object.assign({},s0);s.prs=0;s.vol=0;s.nsets=0;
+      s.ex=s0.ex.map(function(e0){
+        var e=Object.assign({},e0),b=best[e.n],m={w:0,orm:0,vol:0,r:0,sec:0,top:null};e.prs=[];
+        e.sets.forEach(function(x){var o=orm(x);s.vol+=x.w*x.r;s.nsets++;m.vol+=x.w*x.r;if(x.w>m.w)m.w=x.w;if(o>m.orm){m.orm=o;m.top=x}if(x.r>m.r)m.r=x.r;if((x.sec||0)>m.sec)m.sec=x.sec});
+        if(b){if(m.w>b.w)e.prs.push('Heaviest '+kg(m.w)+' kg');if(m.orm>b.orm&&m.w<=b.w)e.prs.push('Best set '+fmtSet(m.top));if(!m.w&&m.r>b.r)e.prs.push('Most reps '+m.r);if(m.sec>b.sec&&b.sec)e.prs.push('Longest '+mmss(m.sec))}
+        best[e.n]={w:Math.max(m.w,b?b.w:0),orm:Math.max(m.orm,b?b.orm:0),r:Math.max(m.r,b?b.r:0),sec:Math.max(m.sec,b?b.sec:0)};
+        s.prs+=e.prs.length;
+        (ex[e.n]||(ex[e.n]=[])).push({d:s.d,dt:s.dt,sid:s.id,sets:e.sets,m:m,prs:e.prs});
+        return e;
+      });
+      return s;
+    });
+    HC={all:all,ex:ex};return HC;
+  }
+  function kg(v){return String(Math.round(v*10)/10)}
+  function fmtSet(x){if(!x)return '–';if(x.sec&&!x.w&&!x.r)return mmss(x.sec)+(x.km?' · '+x.km+' km':'');if(!x.w)return x.r+' reps';return kg(x.w)+' kg × '+x.r}
+  function fmtD(d,o){return new Date(d+'T12:00:00').toLocaleDateString('en-GB',o||{weekday:'short',day:'numeric',month:'short'})}
+  function fmtDur(m){return m==null?'':m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+' min'}
+  function num0(v){return Math.round(v).toLocaleString('en-GB')}
+  function renderWH(){
+    var A=H().all,now=new Date(),wk=iso(new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7))),mo=iso(now).slice(0,7);
+    $('impH').textContent=hist.length?'Load a newer Strong file':'Bring in your Strong history';
+    $('impP').innerHTML=hist.length?'You have '+hist.length+' workouts from Strong here. If you export again from Strong, pick the new file and it replaces the old Strong history. Workouts you did in this app stay.':'Pick the file <b>strong_workouts.csv</b> (the same file you exported from the Strong app). All your past workouts, weights and records come into this app.';
+    if(!A.length){$('hTop').innerHTML='';$('hList').innerHTML='<p class="note">No workouts yet.</p>';return}
+    $('hTop').innerHTML='<div class="panel"><div class="wh"><b>Your workouts</b><span>since '+fmtD(A[0].d,{day:'numeric',month:'short',year:'numeric'})+'</span></div><div class="hs"><div><b>'+A.length+'</b><small>All</small></div><div><b>'+A.filter(function(s){return s.d.slice(0,7)===mo}).length+'</b><small>This month</small></div><div><b>'+A.filter(function(s){return s.d>=wk}).length+'</b><small>This week</small></div></div></div>';
+    var L=A.slice().reverse(),h='',lastM='';
+    L.slice(0,hShow).forEach(function(s){
+      var m=fmtD(s.d,{month:'long',year:'numeric'});if(m!==lastM){h+='<h3 class="mh2">'+esc(m)+'</h3>';lastM=m}
+      h+='<details class="hc" data-id="'+esc(s.id)+'"><summary><span><b>'+esc(s.name)+'</b><small>'+fmtD(s.d)+(s.dur?' · '+fmtDur(s.dur):'')+' · '+s.ex.length+' exercises · '+num0(s.vol)+' kg'+(s.prs?'<span class="prb">'+s.prs+' PR'+(s.prs>1?'s':'')+'</span>':'')+'</small></span><span class="ar" aria-hidden="true">›</span></summary>'+
+        s.ex.map(function(e){return '<div class="hx"><b>'+esc(e.n)+'</b>'+e.prs.map(function(p){return '<span class="prb">'+esc(p)+'</span>'}).join('')+(e.note?'<p class="nt">'+esc(e.note)+'</p>':'')+'<ol>'+e.sets.map(function(x){return '<li>'+esc(fmtSet(x))+'</li>'}).join('')+'</ol></div>'}).join('')+
+        '<div class="eb"><button type="button" class="btn ghost" data-a="hdel">Delete this workout</button></div></details>';
+    });
+    if(L.length>hShow)h+='<button type="button" class="btn ghost" id="hMore" style="width:100%;margin-top:12px;padding:12px;font-size:15px">Show older workouts ('+(L.length-hShow)+' more)</button>';
+    $('hList').innerHTML=h;
+  }
+  $('hList').addEventListener('click',function(e){
+    if(e.target.id==='hMore'){hShow+=20;renderWH();return}
+    var b=e.target.closest('button[data-a="hdel"]');if(!b)return;
+    var id=b.closest('.hc').dataset.id;if(!confirm('Delete this workout from your history?'))return;
+    if(id.charAt(0)==='a'){delete wlog[id.slice(1)];sv('gymwlog',wlog)}else{hist=hist.filter(function(s){return s.id!==id});sv('gymhist',hist)}
+    HC=null;renderWH();
+  });
+  function catOf(n){n=n.toLowerCase();if(/chest|back/.test(n))return 'p1';if(/bicep|tricep|arm/.test(n))return 'p2';if(/leg|shoulder/.test(n))return 'p3';return ''}
+  function muscleOf(n){n=n.toLowerCase();
+    if(/bench|chest|fly|crossover|push ?up|dip/.test(n))return 'Chest';
+    if(/row|pulldown|pull ?up|chin|deadlift|back ext/.test(n))return 'Back';
+    if(/shoulder|lateral|reverse fly|face pull|shrug|overhead press|military|arnold/.test(n))return 'Shoulders';
+    if(/curl|tricep|bicep|skull|pushdown|wrist/.test(n)&&!/leg curl/.test(n))return 'Arms';
+    if(/squat|leg|calf|lunge|hip|glute|abduct|adduct/.test(n))return 'Legs';
+    if(/crunch|plank|twist|raise|sit|v up|ab /.test(n))return 'Core';
+    if(/run|treadmill|bike|cycl|row(ing)? machine|walk|elliptical/.test(n))return 'Cardio';
+    return '';
+  }
+  function buildRoutines(){
+    var known={};plans.forEach(function(p){p.ex.forEach(function(e){known[e.n]=e})});
+    var got=[];
+    [['p1','Chest + Back + Abs',[1,4]],['p2','Biceps + Triceps + Core',[2,5]],['p3','Legs + Shoulders + Core',[3,6]]].forEach(function(c){
+      var last=null;hist.forEach(function(s){if(catOf(s.name)===c[0])last=s});if(!last)return;
+      var p=plans.filter(function(x){return x.id===c[0]})[0];if(!p){p={id:c[0],name:c[1],days:c[2].slice(),ex:[]};plans.push(p)}
+      var seen={};p.ex=[];
+      last.ex.forEach(function(e){if(seen[e.n])return;seen[e.n]=1;var k=known[e.n];
+        p.ex.push({n:e.n,m:k&&k.m||muscleOf(e.n),img:k?k.img:guessPic(e.n),sets:e.sets.map(function(x){return [x.w,x.r]}),rests:e.sets.map(function(x,j){return (e.rests&&e.rests[j])||90})})});
+      got.push(p.name+' ('+p.ex.length+' exercises, from '+fmtD(last.d)+')');
+    });
+    plans.sort(function(a,b){return a.id<b.id?-1:1});
+    savePlans();pickToday();if(!wPid&&plans[0])wPid=plans[0].id;
+    return got;
+  }
+  $('impFile').addEventListener('change',function(){
+    var f=this.files&&this.files[0],inp=this;if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      inp.value='';
+      var data=fromStrong(String(r.result));
+      if(!data||!data.length){$('impMsg').textContent='That file does not look like a Strong export. Pick strong_workouts.csv.';return}
+      hist=data;sv('gymhist',hist);HC=null;
+      var n=0;data.forEach(function(s){s.ex.forEach(function(e){n+=e.sets.length})});
+      var msg='Done! Loaded '+data.length+' workouts and '+num0(n)+' sets, from '+fmtD(data[0].d,{day:'numeric',month:'short'})+' to '+fmtD(data[data.length-1].d,{day:'numeric',month:'short'})+'.';
+      if(confirm('Loaded '+data.length+' workouts.\n\nAlso set up your 3 workouts (Chest + Back, Arms, Legs + Shoulders) with the same exercises, sets and rest times as your last Strong workouts?')){
+        var g=buildRoutines();if(g.length)msg+=' Your workouts now match Strong: '+g.join('; ')+'.';
+      }
+      $('impMsg').textContent=msg;hShow=15;renderWH();
+    };
+    r.onerror=function(){$('impMsg').textContent='Could not read that file. Try again.'};
+    r.readAsText(f);
+  });
+  // Exercises list and one exercise's records, chart and history
+  function renderExs(){
+    var E=H().ex,q=$('exQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var names=Object.keys(E).filter(function(n){var l=n.toLowerCase();return q.every(function(w){return l.indexOf(w)>=0})});
+    names.sort(function(a,b){var x=E[a][E[a].length-1].dt,y=E[b][E[b].length-1].dt;return x<y?1:x>y?-1:0});
+    $('exList').innerHTML=names.map(function(n){var L=E[n],bw=0,bs=0,br=0;L.forEach(function(r){if(r.m.w>bw)bw=r.m.w;if(r.m.sec>bs)bs=r.m.sec;if(r.m.r>br)br=r.m.r});
+      return '<button type="button" class="exr" data-n="'+esc(n)+'"><span><b>'+esc(n)+'</b><small>'+L.length+' time'+(L.length>1?'s':'')+' · last '+fmtD(L[L.length-1].d,{day:'numeric',month:'short'})+'</small></span><span class="bv">'+(bw?kg(bw)+' kg':bs?mmss(bs):br+' reps')+' ›</span></button>'}).join('')||'<p class="note">'+(Object.keys(E).length?'Nothing found.':'No exercises yet. Go to History and bring in your Strong file.')+'</p>';
+  }
+  $('exQ').addEventListener('input',renderExs);
+  $('exList').addEventListener('click',function(e){var b=e.target.closest('.exr');if(b)openEx(b.dataset.n)});
+  var METS={w:['Heaviest weight','kg'],orm:['Best 1-rep max (estimate)','kg'],vol:['Total kg lifted','kg'],r:['Most reps','reps'],sec:['Longest time','']};
+  function openEx(n){exName=n;exMet='';drawEx();$('exBox').hidden=false}
+  function drawEx(){
+    var L=H().ex[exName]||[],n=exName;
+    if(!L.length){$('exIn').innerHTML='<div class="wh"><b>'+esc(n)+'</b><button type="button" class="btn ghost" data-a="exc">Close</button></div><p class="note">No history yet for this exercise. Do it once and tick the sets, and it shows here.</p>';return}
+    var anyW=L.some(function(r){return r.m.w>0}),anyS=L.some(function(r){return r.m.sec>0});
+    var mets=anyW?['w','orm','vol']:anyS?['sec']:['r'];if(mets.indexOf(exMet)<0)exMet=mets[0];
+    function bestOf(k){var b=null;L.forEach(function(r){if(!b||r.m[k]>b.m[k])b=r});return b}
+    var rec=[];
+    if(anyW){var a=bestOf('w'),o=bestOf('orm'),v=bestOf('vol'),rp=bestOf('r');
+      rec=[['Heaviest',kg(a.m.w)+' kg',a.d],['Best set',fmtSet(o.m.top),o.d],['1-rep max (est.)',kg(o.m.orm)+' kg',o.d],['Most in one day',num0(v.m.vol)+' kg',v.d]]}
+    else if(anyS){var t=bestOf('sec');rec=[['Longest',mmss(t.m.sec),t.d],['Times done',String(L.length),L[L.length-1].d]]}
+    else{var rr=bestOf('r');rec=[['Most reps',String(rr.m.r),rr.d],['Times done',String(L.length),L[L.length-1].d]]}
+    var h='<div class="wh"><b>'+esc(n)+'</b><button type="button" class="btn ghost" data-a="exc">Close</button></div>';
+    h+='<div class="lbl" style="margin-top:4px">Personal records</div><div class="recs">'+rec.map(function(x){return '<div><small>'+esc(x[0])+'</small><b>'+esc(x[1])+'</b><small>'+fmtD(x[2],{day:'numeric',month:'short',year:'numeric'})+'</small></div>'}).join('')+'</div>';
+    h+='<div class="lbl">Progress</div>'+(mets.length>1?'<div class="chips" id="exMets" style="margin-top:0">'+mets.map(function(k){return '<button type="button" data-m="'+k+'" aria-pressed="'+(k===exMet)+'">'+(k==='w'?'Heaviest':k==='orm'?'1-rep max':'Total kg')+'</button>'}).join('')+'</div>':'')+
+      '<div class="chart">'+chart(L,exMet)+'</div><p class="cv" id="exCv">'+esc(METS[exMet][0])+'. Tap a dot to see the number.</p>';
+    h+='<div class="lbl">History</div><ul class="l hl" style="margin-top:0">'+L.slice().reverse().slice(0,30).map(function(r){return '<li><b>'+fmtD(r.d,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+r.prs.map(function(p){return '<span class="prb">'+esc(p)+'</span>'}).join('')+'</b>'+r.sets.map(function(x){return esc(fmtSet(x))}).join(' · ')+'</li>'}).join('')+'</ul>';
+    $('exIn').innerHTML=h;
+  }
+  function chart(L,k){
+    var P=L.map(function(r){return {d:r.d,v:r.m[k]}}).filter(function(p){return p.v>0});
+    if(!P.length)return '<p class="note">Nothing to show yet.</p>';
+    var W=340,Hh=170,l=40,r=16,t=12,b=24,mn=Infinity,mx=-Infinity;P.forEach(function(p){if(p.v<mn)mn=p.v;if(p.v>mx)mx=p.v});
+    var pad=(mx-mn)*0.15||Math.max(1,mx*0.1);mn=Math.max(0,mn-pad);mx=mx+pad;
+    var X=function(i){return P.length>1?l+(W-l-r)*i/(P.length-1):(l+W-r)/2},Y=function(v){return t+(Hh-t-b)*(1-(v-mn)/(mx-mn))};
+    var unit=METS[k][1],fy=function(v){return k==='sec'?mmss(v):v>=1000?Math.round(v/100)/10+'k':String(Math.round(v))};
+    var s='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="'+esc(METS[k][0])+' over time">';
+    [0,.5,1].forEach(function(f){var v=mn+(mx-mn)*f,y=Y(v);s+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/><text x="'+(l-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+fy(v)+'</text>'});
+    s+='<text x="'+l+'" y="'+(Hh-6)+'" font-size="11" fill="var(--muted)">'+fmtD(P[0].d,{day:'numeric',month:'short'})+'</text>';
+    if(P.length>1)s+='<text x="'+(W-r)+'" y="'+(Hh-6)+'" font-size="11" fill="var(--muted)" text-anchor="end">'+fmtD(P[P.length-1].d,{day:'numeric',month:'short'})+'</text>';
+    s+='<polyline fill="none" stroke="#4f46e5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="'+P.map(function(p,i){return X(i).toFixed(1)+','+Y(p.v).toFixed(1)}).join(' ')+'"/>';
+    P.forEach(function(p,i){var lab=fmtD(p.d,{day:'numeric',month:'short',year:'numeric'})+': '+(k==='sec'?mmss(p.v):kg(p.v)+(unit?' '+unit:''));
+      s+='<circle class="dot" data-i="'+i+'" cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="4" fill="#4f46e5"/><circle class="hit" data-i="'+i+'" cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="14" fill="transparent" data-l="'+esc(lab)+'"><title>'+esc(lab)+'</title></circle>'});
+    return s+'</svg>';
+  }
+  $('exBox').addEventListener('click',function(e){
+    if(e.target===$('exBox')){$('exBox').hidden=true;return}
+    var c=e.target.closest('circle.hit');if(c){$('exCv').textContent=c.dataset.l;[].forEach.call(document.querySelectorAll('#exIn circle.dot'),function(o){var on=o.dataset.i===c.dataset.i;o.setAttribute('r',on?7:4);o.setAttribute('stroke',on?'var(--panel)':'none');o.setAttribute('stroke-width','3')});return}
+    var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.a==='exc'){$('exBox').hidden=true;return}
+    if(b.dataset.m){exMet=b.dataset.m;drawEx()}
+  });
+  function setView(v){wView=v;pressed('wView',v);$('wTrain').hidden=v!=='train';$('wHist').hidden=v!=='hist';$('wExs').hidden=v!=='exs';
+    if(v==='train')renderW();else if(v==='hist')renderWH();else renderExs();window.scrollTo(0,0)}
+  $('wView').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setView(b.dataset.v)});
+  function newPRs(){HC=null;var k=wKey(),s=H().all.filter(function(x){return x.key===k})[0],out=[];
+    if(s)s.ex.forEach(function(e){e.prs.forEach(function(p){out.push(e.n+': '+p)})});return out}
+  // Tabs
+  function showTab(t){
+    $('tabFood').hidden=t==='work';$('tabWork').hidden=t!=='work';
+    pressed('tabs',t);sv('gymtab',t);
+    if(t==='work'){renderW()}
+    window.scrollTo(0,0);
+  }
+  $('tabs').addEventListener('click',function(e){var v=e.target.closest('button');if(v)showTab(v.dataset.v)});
+  pickToday();
+
+  // ---------- Update app ----------
+  var APP_V=+(document.querySelector('meta[name="app-version"]')||{}).content||0;
+  if(/[?&]v=\d/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
+  function latestV(){
+    return fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/name="app-version" content="(\d+)"/);return m?+m[1]:0});
+  }
+  function doUpdate(){
+    $('updMsg').textContent='Updating…';
+    var jobs=[];
+    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));
+    if(window.caches)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}));
+    Promise.all(jobs).catch(function(){}).then(function(){location.replace(location.pathname+'?v='+Date.now())});
+  }
+  function checkUpd(manual){
+    if(manual)$('updMsg').textContent='Checking…';
+    latestV().then(function(v){
+      if(v>APP_V){$('updBar').hidden=false;if(manual)doUpdate()}
+      else if(manual)$('updMsg').textContent='You have the newest version (version '+APP_V+').';
+    },function(){if(manual)$('updMsg').textContent='Could not check. Are you online?'});
+  }
+  $('updNow').addEventListener('click',doUpdate);
+  $('updBtn').addEventListener('click',function(){checkUpd(true)});
+  if(location.protocol==='https:'){checkUpd(false);document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpd(false)})}
+
+  // Finish a save that was waiting for Google sign-in
+  var pend=ld('gympend',null);rm('gympend');
+  if(pend&&tok()&&Date.now()-pend.t<15*60000){
+    if(pend.a==='submit'){submitting=true;if(pend.d&&pend.d!==day)setDay(pend.d);$('subMsg').textContent='Submitting…'}
+    driveSave(pend.a,pend.d,pend.s);
+  }
+  if(WK){$('wTrain').appendChild(document.querySelector('section.more'));$('drNote').innerHTML='Tap Finish workout (or Save to Drive). The app keeps one Excel file, <b>gym-workouts-master.xlsx</b>, in your <b>Gym Calorie Tracker</b> Drive folder, with every set you ticked.'}
+  showTab(WK?'work':'food');
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
