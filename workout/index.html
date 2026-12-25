@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Workout">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#4f46e5">
-<meta name="app-version" content="14">
+<meta name="app-version" content="15">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" type="image/png" href="../icon-192.png">
 <title>Gym Workout</title>
@@ -209,6 +209,7 @@ details.hc{background:var(--panel);box-shadow:var(--sh);border:0;border-radius:1
 .qs{width:100%;padding:15px;font-size:17px}
 .sh2{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 10px}.sh2 b{font-size:20px}
 .tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dtag{font-size:12px;font-weight:700;color:var(--muted)}.dtag.on{color:#fff;background:#4f46e5;border-radius:99px;padding:2px 9px;align-self:flex-start}
 .tc{font:inherit;text-align:left;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;box-shadow:var(--sh);min-height:150px}
 .tc b{font-size:16px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tc .pv2{color:var(--muted);font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:1}
@@ -443,7 +444,7 @@ html:not([data-app=workout]) .nav{display:none!important}
       <div class="add">
         <button type="button" class="btn ghost wide" id="wpNew">+ New workout</button>
         <button type="button" class="btn ghost wide" id="wpDel">Delete this workout</button>
-        <button type="button" class="btn ghost wide" id="wpReset">Reset to my original 3-day plan</button>
+        <button type="button" class="btn ghost wide" id="wpReset">Reset to my original weekly schedule</button>
       </div>
       <p class="note">Exercise pictures: free-exercise-db (public domain).</p>
     </details>
@@ -834,7 +835,7 @@ html:not([data-app=workout]) .nav{display:none!important}
   // Backup and restore
   function bkMsg(t){$('bkMsg').textContent=t}
   $('bkBtn').addEventListener('click',function(){
-    $('bkTxt').value=JSON.stringify({app:'gym-calories',v:1,saved:new Date().toISOString(),settings:ld('gymcal',null),foods:F,logs:logs,water:water,plans:plans,workouts:wlog,hist:hist});
+    $('bkTxt').value=JSON.stringify({app:'gym-calories',v:1,saved:new Date().toISOString(),settings:ld('gymcal',null),foods:F,logs:logs,water:water,plans:plans,planv:planv,workouts:wlog,hist:hist});
     bkMsg('Backup text is ready. Tap Copy all backup text, then paste it into a note or a Google Doc.');
   });
   $('bkCopy').addEventListener('click',function(){
@@ -851,7 +852,7 @@ html:not([data-app=workout]) .nav{display:none!important}
     if(!o||o.app!=='gym-calories'||!Array.isArray(o.foods)||!o.logs||typeof o.logs!=='object'){bkMsg('That doesn’t look like a backup from this app.');return}
     if(!confirm('Replace everything on this phone with this backup?'))return;
     F=o.foods;logs=o.logs;sv('gymfoods2',F);sv('gymlogs',logs);water=(o.water&&typeof o.water==='object')?o.water:{};sv('gymwater',water);
-    if(Array.isArray(o.plans)&&o.plans.length){plans=o.plans;savePlans();pickToday()}if(o.workouts&&typeof o.workouts==='object'){wlog=o.workouts;sv('gymwlog',wlog)}if(Array.isArray(o.hist)){hist=o.hist;sv('gymhist',hist)}HC=null;
+    if(Array.isArray(o.plans)&&o.plans.length){plans=o.plans;if(o.planv&&o.planv.v>=PLANV){planv=o.planv;sv('gymplanv',planv);savePlans()}else upgradePlans();pickToday()}if(o.workouts&&typeof o.workouts==='object'){wlog=o.workouts;sv('gymwlog',wlog)}if(Array.isArray(o.hist)){hist=o.hist;sv('gymhist',hist)}HC=null;
     var c=o.settings;
     if(c){sv('gymcal',c);st.units=c.units||'metric';st.sex=c.sex||'m';['age','wt','ht','act','goal'].forEach(function(k){if(c[k]!=null)$(k).value=c[k]});pressed('units',st.units);pressed('sex',st.sex);labels()}
     resetForm();fillFoods();renderFL();calc();renderLog();bkMsg('Backup restored.');
@@ -877,50 +878,75 @@ html:not([data-app=workout]) .nav{display:none!important}
   var PICS=LIB.map(function(x){return x.id});
   var DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   function X(n,m,img,k,sets){var s=sets||[];while(s.length<k)s.push(['','']);return {n:n,m:m,img:img,sets:s}}
+  // Weekly schedule: chest/back days and arm days come in two versions, so the muscle that goes first alternates
+  var T12='10–12 reps';
+  function Y(n,m,img,goal,sets){var e=X(n,m,img,3,sets);e.goal=goal||T12;return e}
+  function byName(L,names){return names.map(function(n){return JSON.parse(JSON.stringify(L.filter(function(e){return e.n===n})[0]))})}
+  var CB=[
+    Y('Incline Bench Press (Dumbbell)','Chest','Incline_Dumbbell_Press'),
+    Y('Lat Pulldown (Cable)','Back','Wide-Grip_Lat_Pulldown'),
+    Y('Bench Press (Barbell)','Chest','Barbell_Bench_Press_-_Medium_Grip'),
+    Y('Bent Over One Arm Row (Dumbbell)','Back','One-Arm_Dumbbell_Row'),
+    Y('Chest Fly','Chest','Butterfly'),
+    Y('Seated Row (Cable)','Back','Seated_Cable_Rows'),
+    Y('Cable Crossover','Chest','Cable_Crossover'),
+    Y('Straight Arm Cable Pulldown','Back','Straight-Arm_Pulldown'),
+    Y('Cable Crunch','Core','Cable_Crunch')];
+  var ARM=[
+    Y('Bicep Curl (Cable)','Arms','Standing_Biceps_Cable_Curl'),
+    Y('Triceps Pushdown (Cable - Straight Bar)','Arms','Triceps_Pushdown'),
+    Y('Incline Curl (Dumbbell)','Arms','Incline_Dumbbell_Curl'),
+    Y('Triceps Extension (Cable)','Arms','Cable_Rope_Overhead_Triceps_Extension'),
+    Y('Preacher Curl (Machine)','Arms','Machine_Preacher_Curls'),
+    Y('Triceps Extension (Barbell)','Arms','Standing_Overhead_Barbell_Triceps_Extension'),
+    Y('Hammer Curl (Dumbbell)','Arms','Hammer_Curls'),
+    Y('Triceps Extension (Machine)','Arms','Machine_Triceps_Extension'),
+    Y('Seated Palms Up Wrist Curl (Dumbbell)','Arms','Seated_Dumbbell_Palms-Up_Wrist_Curl'),
+    Y('Reverse Wrist Curl (Dumbbell)','Arms','Seated_Dumbbell_Palms-Down_Wrist_Curl'),
+    Y('Reverse Curl (Barbell)','Arms','Reverse_Barbell_Curl')];
   var DEFP=[
-    {id:'p1',name:'Chest + Back + Abs',days:[1,4],ex:[
-      Object.assign(X('Bench Press (Barbell)','Chest','Barbell_Bench_Press_-_Medium_Grip',3,[[10,12],[20,10],[30,3]]),{rests:[60,60,120]}),
-      Object.assign(X('Lat Pulldown (Cable)','Back','Wide-Grip_Lat_Pulldown',3,[[66,15],[73,15],[79,8]]),{rests:[120,120,120]}),
-      X('Incline Bench Press (Dumbbell)','Chest','Incline_Dumbbell_Press',3),
-      X('Bent Over One Arm Row (Dumbbell)','Back','One-Arm_Dumbbell_Row',3),
-      X('Chest Fly','Chest','Butterfly',3),
-      X('Seated Row (Cable)','Back','Seated_Cable_Rows',3),
-      X('Cable Crossover','Chest','Cable_Crossover',3),
-      X('Straight Arm Cable Pulldown','Back','Straight-Arm_Pulldown',2),
-      X('Plank','Core','Plank',1),
-      X('Crunch','Core','Crunches',1),
-      X('Bicycle Crunch','Core','Air_Bike',1)]},
-    {id:'p2',name:'Biceps + Triceps + Core',days:[2,5],ex:[
-      X('Bicep Curl (Cable)','Arms','Standing_Biceps_Cable_Curl',3),
-      X('Triceps Pushdown (Cable - Straight Bar)','Arms','Triceps_Pushdown',3),
-      X('Incline Curl (Dumbbell)','Arms','Incline_Dumbbell_Curl',3),
-      X('Triceps Extension (Cable)','Arms','Cable_Rope_Overhead_Triceps_Extension',3),
-      X('Preacher Curl (Machine)','Arms','Machine_Preacher_Curls',3),
-      X('Triceps Extension (Barbell)','Arms','Standing_Overhead_Barbell_Triceps_Extension',3),
-      X('Hammer Curl (Dumbbell)','Arms','Hammer_Curls',3),
-      X('Triceps Extension (Machine)','Arms','Machine_Triceps_Extension',3),
-      X('Seated Palms Up Wrist Curl (Dumbbell)','Arms','Seated_Dumbbell_Palms-Up_Wrist_Curl',3),
-      X('Cable Crunch','Core','Cable_Crunch',1),
-      X('V Up','Core','Jackknife_Sit-Up',1),
-      X('Russian Twist','Core','Russian_Twist',1)]},
-    {id:'p3',name:'Legs + Shoulders + Core',days:[3,6],ex:[
-      X('Squat (Smith Machine)','Legs','Smith_Machine_Squat',1),
-      X('Calf Press on Leg Press','Legs','Calf_Press_On_The_Leg_Press_Machine',1),
-      X('Leg Extension (Machine)','Legs','Leg_Extensions',1),
-      X('Lying Leg Curl (Machine)','Legs','Lying_Leg_Curls',1),
-      X('Standing Calf Raise (Machine)','Legs','Standing_Calf_Raises',1),
-      X('Hip Abductor (Machine)','Legs','Thigh_Abductor',1),
-      X('Seated Leg Curl (Machine)','Legs','Seated_Leg_Curl',1),
-      X('Shoulder Press (Machine)','Shoulders','Machine_Shoulder_Military_Press',3),
-      X('Lateral Raise (Dumbbell)','Shoulders','Side_Lateral_Raise',3),
-      X('Reverse Fly (Machine)','Shoulders','Reverse_Machine_Flyes',3),
-      X('Face Pull (Cable)','Shoulders','Face_Pull',3),
-      X('Shrug (Dumbbell)','Shoulders','Dumbbell_Shrug',3),
-      X('Lateral Raise (Cable)','Shoulders','Cable_Seated_Lateral_Raise',1),
-      X('Flat Leg Raise','Core','Flat_Bench_Lying_Leg_Raise',1)]}
+    {id:'p1',name:'Chest + Back + Abs',days:[5],ex:CB},
+    {id:'p2',name:'Biceps + Triceps + Forearms',days:[6],ex:ARM},
+    {id:'p3',name:'Legs + Shoulders + Abs',days:[1,4],ex:[
+      Y('Squat (Smith Machine)','Legs','Smith_Machine_Squat'),
+      Y('Romanian Deadlift (Barbell)','Legs','Romanian_Deadlift','8–10 reps'),
+      Y('Leg Extension (Machine)','Legs','Leg_Extensions'),
+      Y('Lying Leg Curl (Machine)','Legs','Lying_Leg_Curls'),
+      Y('Calf Press on Leg Press','Legs','Calf_Press_On_The_Leg_Press_Machine'),
+      Y('Standing Calf Raise (Machine)','Legs','Standing_Calf_Raises'),
+      Y('Hip Abductor (Machine)','Legs','Thigh_Abductor'),
+      Y('Shoulder Press (Machine)','Shoulders','Machine_Shoulder_Military_Press'),
+      Y('Lateral Raise (Dumbbell)','Shoulders','Side_Lateral_Raise'),
+      Y('Reverse Fly (Machine)','Shoulders','Reverse_Machine_Flyes'),
+      Y('Face Pull (Cable)','Shoulders','Face_Pull'),
+      Y('Shrug (Dumbbell)','Shoulders','Dumbbell_Shrug'),
+      Y('Hanging Leg Raise','Core','Hanging_Leg_Raise','8–15 reps',[[0,8],[0,8],[0,8]]),
+      Y("Farmer's Walk (Dumbbell)",'Arms','Farmers_Walk','30–40 seconds, write the seconds under Reps')]},
+    {id:'p1b',name:'Back + Chest + Abs',days:[2],ex:byName(CB,['Lat Pulldown (Cable)','Incline Bench Press (Dumbbell)','Bent Over One Arm Row (Dumbbell)','Bench Press (Barbell)','Seated Row (Cable)','Chest Fly','Straight Arm Cable Pulldown','Cable Crossover','Cable Crunch'])},
+    {id:'p2b',name:'Triceps + Biceps + Forearms',days:[3],ex:byName(ARM,['Triceps Pushdown (Cable - Straight Bar)','Bicep Curl (Cable)','Triceps Extension (Cable)','Incline Curl (Dumbbell)','Triceps Extension (Barbell)','Preacher Curl (Machine)','Triceps Extension (Machine)','Hammer Curl (Dumbbell)','Seated Palms Up Wrist Curl (Dumbbell)','Reverse Wrist Curl (Dumbbell)','Reverse Curl (Barbell)'])}
   ];
+  // Put the new schedule in place of the old p1/p2/p3 once. Rest times, pictures and weights already set
+  // on this phone move over by exercise name; workouts the user made stay, but give up days now taken.
+  var PLANV=2,planv=ld('gymplanv',null);
+  function newSchedule(old){
+    var known={},ids={},taken={};
+    old.forEach(function(p){(p.ex||[]).forEach(function(e){if(!known[e.n])known[e.n]=e})});
+    var out=JSON.parse(JSON.stringify(DEFP));
+    out.forEach(function(p){ids[p.id]=1;p.days.forEach(function(d){taken[d]=1});p.ex.forEach(function(e){
+      var k=known[e.n];if(!k)return;
+      if(k.rests)e.rests=k.rests.slice();
+      if(k.img)e.img=k.img;
+      e.sets=e.sets.map(function(s,i){return k.sets&&k.sets[i]?k.sets[i].slice():s});
+    })});
+    return out.concat(old.filter(function(p){return !ids[p.id]}).map(function(p){p.days=(p.days||[]).filter(function(d){return !taken[d]});return p}));
+  }
+  function upgradePlans(){
+    sv('gymplans_old',plans);plans=newSchedule(plans);sv('gymplans',plans);
+    planv={v:PLANV,d:iso(new Date())};sv('gymplanv',planv);
+  }
   var plans=ld('gymplans',null);
-  if(!Array.isArray(plans)||!plans.length){plans=JSON.parse(JSON.stringify(DEFP));sv('gymplans',plans)}
+  if(!Array.isArray(plans))plans=[];
+  if(!plans.length||!planv||planv.v<PLANV)upgradePlans();
   var wlog=ld('gymwlog',{}),wEdit=false,wPid=null,picFor=-1;
   var RSTEPS=[30,45,60,90,120,150,180,240,300];
   function restOf(pe,j){return (pe.rests&&pe.rests[j])||90}
@@ -941,7 +967,10 @@ html:not([data-app=workout]) .nav{display:none!important}
     var k=wKey(),s=wlog[k],p=plan();if(!p)return null;
     if(!s){s={p:p.id,name:p.name,ex:[]};if(create)wlog[k]=s}
     var td=k.slice(0,10),old={};s.ex.forEach(function(e){old[e.n]=e});
-    s.name=p.name;s.ex=p.ex.map(function(e){return old[e.n]||freshEx(e,td)});
+    var inPlan={};p.ex.forEach(function(e){inPlan[e.n]=1});
+    // Sets already ticked today stay saved even if the exercise is no longer in the plan
+    var extra=s.ex.filter(function(e){return !inPlan[e.n]&&e.sets.some(function(x){return x.d})});
+    s.name=p.name;s.ex=p.ex.map(function(e){return old[e.n]||freshEx(e,td)}).concat(extra);
     return s;
   }
   function pickToday(){var wd=new Date().getDay();var p=plans.filter(function(p){return (p.days||[]).indexOf(wd)>=0})[0];wPid=p?p.id:null}
@@ -965,7 +994,7 @@ html:not([data-app=workout]) .nav{display:none!important}
     }
     $('wList').innerHTML=p.ex.map(function(pe,i){
       var e=s.ex[i],pv=prevSets(pe.n,td);
-      var h='<div class="ex" data-x="'+i+'"><div class="exh">'+thumb(pe,i)+'<div><b>'+esc(pe.n)+'</b><small>'+esc(pe.m||'')+(pv?' · Last time '+new Date(pv.d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'')+'</small></div></div>';
+      var h='<div class="ex" data-x="'+i+'"><div class="exh">'+thumb(pe,i)+'<div><b>'+esc(pe.n)+'</b><small>'+esc(pe.m||'')+(pe.goal?' · '+esc(pe.goal):'')+(pv?' · Last time '+new Date(pv.d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'')+'</small></div></div>';
       if(!wEdit&&e.skip){return h.replace('class="ex"','class="ex skipped"')+'<div class="eb"><span class="skp">Skipped today</span><button type="button" class="btn ghost" data-a="unskip">Undo skip</button></div></div>'}
       if(wEdit){
         h+='<div class="ed"><input class="en" value="'+esc(pe.n)+'" aria-label="Exercise name"><input class="em" value="'+esc(pe.m||'')+'" placeholder="Muscle" aria-label="Muscle group">'+
@@ -1037,7 +1066,7 @@ html:not([data-app=workout]) .nav{display:none!important}
   });
   $('wpNew').addEventListener('click',function(){var id='p'+Date.now();plans.push({id:id,name:'New workout',days:[],ex:[]});wPid=id;savePlans();renderW();$('wpName').focus();$('wpName').select()});
   $('wpDel').addEventListener('click',function(){var p=plan();if(!p||!confirm('Delete the whole workout "'+p.name+'"? Your past logs are kept.'))return;plans=plans.filter(function(x){return x!==p});savePlans();pickToday();if(!wPid&&plans[0])wPid=plans[0].id;renderW()});
-  $('wpReset').addEventListener('click',function(){if(!confirm('Go back to the original 3-day plan? Your past logs are kept.'))return;plans=JSON.parse(JSON.stringify(DEFP));savePlans();pickToday();renderW()});
+  $('wpReset').addEventListener('click',function(){if(!confirm('Go back to the original weekly schedule? Your past logs are kept.'))return;plans=JSON.parse(JSON.stringify(DEFP));savePlans();pickToday();renderW()});
   function guessPic(n){
     var w=n.toLowerCase().replace(/\(.*?\)/g,' ').split(/[^a-z]+/).filter(function(x){return x.length>2});
     var best=null,bs=0;PICS.forEach(function(id){var l=id.toLowerCase(),sc=0;w.forEach(function(x){if(l.indexOf(x)>=0)sc++});if(sc>bs){bs=sc;best=id}});
@@ -1254,21 +1283,6 @@ html:not([data-app=workout]) .nav{display:none!important}
     if(/run|treadmill|bike|cycl|row(ing)? machine|walk|elliptical/.test(n))return 'Cardio';
     return '';
   }
-  function buildRoutines(){
-    var known={};plans.forEach(function(p){p.ex.forEach(function(e){known[e.n]=e})});
-    var got=[];
-    [['p1','Chest + Back + Abs',[1,4]],['p2','Biceps + Triceps + Core',[2,5]],['p3','Legs + Shoulders + Core',[3,6]]].forEach(function(c){
-      var last=null;hist.forEach(function(s){if(catOf(s.name)===c[0])last=s});if(!last)return;
-      var p=plans.filter(function(x){return x.id===c[0]})[0];if(!p){p={id:c[0],name:c[1],days:c[2].slice(),ex:[]};plans.push(p)}
-      var seen={};p.ex=[];
-      last.ex.forEach(function(e){if(seen[e.n])return;seen[e.n]=1;var k=known[e.n];
-        p.ex.push({n:e.n,m:k&&k.m||muscleOf(e.n),img:k?k.img:guessPic(e.n),sets:e.sets.map(function(x){return [x.w,x.r]}),rests:e.sets.map(function(x,j){return (e.rests&&e.rests[j])||90})})});
-      got.push(p.name+' ('+p.ex.length+' exercises, from '+fmtD(last.d)+')');
-    });
-    plans.sort(function(a,b){return a.id<b.id?-1:1});
-    savePlans();pickToday();if(!wPid&&plans[0])wPid=plans[0].id;
-    return got;
-  }
   $('impFile').addEventListener('change',function(){
     var f=this.files&&this.files[0],inp=this;if(!f)return;
     var r=new FileReader();
@@ -1279,9 +1293,6 @@ html:not([data-app=workout]) .nav{display:none!important}
       hist=data;sv('gymhist',hist);HC=null;
       var n=0;data.forEach(function(s){s.ex.forEach(function(e){n+=e.sets.length})});
       var msg='Done! Loaded '+data.length+' workouts and '+num0(n)+' sets, from '+fmtD(data[0].d,{day:'numeric',month:'short'})+' to '+fmtD(data[data.length-1].d,{day:'numeric',month:'short'})+'.';
-      if(confirm('Loaded '+data.length+' workouts.\n\nAlso set up your 3 workouts (Chest + Back, Arms, Legs + Shoulders) with the same exercises, sets and rest times as your last Strong workouts?')){
-        var g=buildRoutines();if(g.length)msg+=' Your workouts now match Strong: '+g.join('; ')+'.';
-      }
       $('impMsg').textContent=msg;hShow=15;renderWH();
     };
     r.onerror=function(){$('impMsg').textContent='Could not read that file. Try again.'};
@@ -1340,7 +1351,9 @@ html:not([data-app=workout]) .nav{display:none!important}
     cup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/></svg>'};
   function ago(dt){if(!dt)return 'Not done yet';var t=new Date(dt.replace(' ','T')).getTime(),m=(Date.now()-t)/60000;
     if(m<60)return 'Just now';var h=m/60;if(h<24)return Math.floor(h)+' hour'+(h>=2?'s':'')+' ago';var d=Math.floor(h/24);if(d<7)return d+' day'+(d>1?'s':'')+' ago';var w=Math.floor(d/7);if(d<60)return w+' week'+(w>1?'s':'')+' ago';return Math.floor(d/30)+' months ago'}
-  function lastDone(p){var A=H().all;for(var i=A.length-1;i>=0;i--){var s=A[i];if(s.src==='app'?s.key.split('|')[1]===p.id:catOf(s.name)===p.id)return s.dt}return null}
+  // Before the schedule split, one workout covered both versions, so those days count for both
+  function lastDone(p){var A=H().all;for(var i=A.length-1;i>=0;i--){var s=A[i];var id=s.src==='app'?s.key.split('|')[1]:catOf(s.name);
+    if(id===p.id||(id+'b'===p.id&&planv&&s.d<planv.d))return s.dt}return null}
   var PICC={};
   function imgOf(n){if(PICC[n]!=null)return PICC[n];var v='';plans.forEach(function(p){p.ex.forEach(function(e){if(e.n===n&&e.img)v=e.img})});if(!v)v=guessPic(n);PICC[n]=v;return v}
   function bodyOf(n){var v='';plans.forEach(function(p){p.ex.forEach(function(e){if(e.n===n&&e.m)v=e.m})});return v||muscleOf(n)||'Other'}
@@ -1352,17 +1365,19 @@ html:not([data-app=workout]) .nav{display:none!important}
     $('wHome').hidden=tMode!=='home';$('wRun').hidden=tMode!=='run';
     if(tMode==='home')renderHome();else renderW();
   }
+  function dayTag(p){var D=p.days||[];if(!D.length)return '';var on=D.indexOf(new Date().getDay())>=0;
+    return '<span class="dtag'+(on?' on':'')+'">'+D.map(function(d){return DAYN[d]}).join(' · ')+(on?' · Today':'')+'</span>'}
   function renderHome(){
     var T=plans.filter(function(p){return p.id!=='quick'});
     $('wHome').innerHTML='<h1 class="wt">Start a workout</h1><button type="button" class="btn qs" id="qStart">+ Quick start (empty workout)</button>'+
       '<div class="sh2"><b>My workouts ('+T.length+')</b></div><div class="tg">'+
-      T.map(function(p){return '<button type="button" class="tc" data-p="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><span class="pv2">'+esc(p.ex.map(function(e){return e.n}).join(', ')||'No exercises yet')+'</span><span class="ago">'+IC.clock+esc(ago(lastDone(p)))+'</span></button>'}).join('')+
+      T.map(function(p){return '<button type="button" class="tc" data-p="'+esc(p.id)+'"><b>'+esc(p.name)+'</b>'+dayTag(p)+'<span class="pv2">'+esc(p.ex.map(function(e){return e.n}).join(', ')||'No exercises yet')+'</span><span class="ago">'+IC.clock+esc(ago(lastDone(p)))+'</span></button>'}).join('')+
       '<button type="button" class="tc new" id="tNew">+ New workout</button></div>';
   }
   function openTpl(id){
     var p=plans.filter(function(x){return x.id===id})[0];if(!p)return;
     $('tplIn').innerHTML='<div class="wh"><b style="font-size:19px">'+esc(p.name)+'</b><button type="button" class="btn ghost" data-a="x">Close</button></div><small style="color:var(--muted)">Last done: '+esc(ago(lastDone(p)))+'</small>'+
-      '<ul class="tl">'+p.ex.map(function(e){return '<li>'+th56(e.n,e.img)+'<span><b>'+e.sets.length+' × '+esc(e.n)+'</b><small>'+esc(e.m||bodyOf(e.n))+'</small></span></li>'}).join('')+'</ul>'+
+      '<ul class="tl">'+p.ex.map(function(e){return '<li>'+th56(e.n,e.img)+'<span><b>'+e.sets.length+' × '+esc(e.n)+'</b><small>'+esc(e.m||bodyOf(e.n))+(e.goal?' · '+esc(e.goal):'')+'</small></span></li>'}).join('')+'</ul>'+
       (p.ex.length?'':'<p class="note">No exercises yet. Tap Edit to add some.</p>')+
       '<div class="sbar"><button type="button" class="btn ghost" data-a="edit" data-p="'+esc(id)+'" style="font-size:16px">Edit</button><button type="button" class="btn" data-a="go" data-p="'+esc(id)+'">▶ Start workout</button></div>';
     $('tplBox').hidden=false;
