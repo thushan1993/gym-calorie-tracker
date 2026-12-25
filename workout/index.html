@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Workout">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#4f46e5">
-<meta name="app-version" content="15">
+<meta name="app-version" content="16">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" type="image/png" href="../icon-192.png">
 <title>Gym Workout</title>
@@ -506,6 +506,10 @@ html:not([data-app=workout]) .nav{display:none!important}
       <div class="chips" id="rsPre" style="margin-top:14px"><button type="button" data-v="30">0:30</button><button type="button" data-v="60">1:00</button><button type="button" data-v="90">1:30</button><button type="button" data-v="120">2:00</button><button type="button" data-v="180">3:00</button></div>
       <div class="add" style="margin-top:14px"><button type="button" class="btn ghost wide" id="rsEx" style="padding:12px">Use this time for all sets of this exercise</button><button type="button" class="btn ghost wide" id="rsAll" style="padding:12px">Use this time for the whole workout</button></div>
       <p class="note" id="rsMsg" aria-live="polite"></p>
+      <b>Beep when rest is over</b>
+      <div class="chips" id="rsBeep" style="margin-top:8px"><button type="button" data-b="mix">With my music</button><button type="button" data-b="solo">Even on silent</button><button type="button" data-b="off">Off</button></div>
+      <p class="note" id="rsBeepN" aria-live="polite"></p>
+      <button type="button" class="btn ghost wide" id="rsTest" style="padding:12px;width:100%">🔔 Test beep</button>
     </div>
   </div>
   <div id="exBox" class="sheet" hidden role="dialog" aria-label="Exercise history">
@@ -1134,37 +1138,93 @@ html:not([data-app=workout]) .nav{display:none!important}
   setInterval(tickClock,1000);
   // Rest editor
   var rI=-1,rJ=-1;
-  function openRest(i,j){rI=i;rJ=j;var pe=plan().ex[i];$('rsTitle').textContent='Rest after '+pe.n+' set '+(j+1);showRest();$('restBox').hidden=false}
+  function openRest(i,j){rI=i;rJ=j;var pe=plan().ex[i];$('rsTitle').textContent='Rest after '+pe.n+' set '+(j+1);showRest();showBeep();$('restBox').hidden=false}
   function showRest(){var v=restOf(plan().ex[rI],rJ);$('rsVal').textContent=mmss(v);[].forEach.call(document.querySelectorAll('#rsPre button'),function(b){b.setAttribute('aria-pressed',+b.dataset.v===v)})}
   function setRest(v){var pe=plan().ex[rI];pe.rests=pe.rests||[];pe.rests[rJ]=Math.max(15,Math.min(600,v));savePlans();showRest()}
   $('restBox').addEventListener('click',function(e){
     if(e.target===$('restBox')){$('restBox').hidden=true;renderW();return}
     var b=e.target.closest('button');if(!b)return;var p=plan(),pe=p.ex[rI],v=restOf(pe,rJ);
-    if(b.dataset.v)setRest(+b.dataset.v);
+    if(b.dataset.b){sv('gymbeep',b.dataset.b);humOff();showBeep();wakeSound();if(b.dataset.b!=='off')beep()}
+    else if(b.id==='rsTest'){wakeSound();beep()}
+    else if(b.dataset.v)setRest(+b.dataset.v);
     else if(b.dataset.d)setRest(v+(+b.dataset.d));
     else if(b.id==='rsEx'){pe.rests=pe.sets.map(function(){return v});savePlans();$('rsMsg').textContent='Done: every set of this exercise rests '+mmss(v)+'.'}
     else if(b.id==='rsAll'){p.ex.forEach(function(x){x.rests=x.sets.map(function(){return v})});savePlans();$('rsMsg').textContent='Done: every set in this workout rests '+mmss(v)+'.'}
     else if(b.id==='rsClose'){$('restBox').hidden=true;$('rsMsg').textContent='';renderW()}
   });
   // Rest timer (big, stays on screen)
-  var restT=null,restEnd=0,restTot=90,actx=null,restInfo='';
-  function beep(){try{if(!actx)return;[0,.5,1].forEach(function(d){var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.value=.25;o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.3)})}catch(e){}if(navigator.vibrate)navigator.vibrate([300,200,300,200,300])}
+  var restT=null,restEnd=0,restTot=90,actx=null,restInfo='',restHide=null,restCnt=4,hum=null,wakeL=null,wakeOn=false;
+  // 'mix' plays over other apps' music but follows the iPhone silent switch.
+  // 'solo' ignores the silent switch, but iOS then stops other apps' music.
+  function beepMode(){return ld('gymbeep','mix')}
+  // iOS only lets sound start from a tap, so call this from taps.
+  function wakeSound(){
+    if(beepMode()==='off')return;
+    try{if(navigator.audioSession)navigator.audioSession.type=beepMode()==='solo'?'playback':'transient'}catch(e){}
+    try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume().catch(function(){})}catch(e){}
+  }
+  function tone(at,len,hz){
+    var o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+at;
+    o.type='triangle';o.frequency.value=hz;o.connect(g);g.connect(actx.destination);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.01);g.gain.setValueAtTime(.9,t+len-.03);g.gain.linearRampToValueAtTime(0,t+len);
+    o.start(t);o.stop(t+len);
+  }
+  function play(list){
+    if(beepMode()==='off'||!actx)return;
+    var go=function(){try{list.forEach(function(x){tone(x[0],x[1],x[2])})}catch(e){}};
+    if(actx.state==='running')go();else actx.resume().then(go,function(){});
+  }
+  function tickBeep(){play([[0,.12,880]])}
+  function beep(){play([[0,.3,1320],[.45,.3,1320],[.9,.6,1320]]);if(beepMode()!=='off'&&navigator.vibrate)navigator.vibrate([300,200,300,200,300])}
+  // Bluetooth headphones doze off when nothing plays and then miss the first beep. An inaudible tone keeps them awake.
+  function humOn(){
+    if(hum||!actx||beepMode()!=='mix')return;
+    try{var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=40;g.gain.value=.0005;o.connect(g);g.connect(actx.destination);o.start();hum=o}catch(e){}
+  }
+  function humOff(){if(hum){try{hum.stop()}catch(e){}hum=null}}
+  // Sound stops when the phone locks, so keep the screen on while resting.
+  function screenOn(){
+    wakeOn=true;if(wakeL||!navigator.wakeLock||document.hidden)return;
+    navigator.wakeLock.request('screen').then(function(l){
+      if(!wakeOn||wakeL){l.release();return}
+      wakeL=l;l.addEventListener('release',function(){if(wakeL===l)wakeL=null});
+    }).catch(function(){});
+  }
+  function screenOff(){wakeOn=false;if(wakeL){wakeL.release().catch(function(){});wakeL=null}}
+  function stopRest(){clearInterval(restT);clearTimeout(restHide);humOff();screenOff();$('rest').hidden=true}
+  function runRest(){
+    clearInterval(restT);clearTimeout(restHide);wakeSound();humOn();screenOn();
+    restCnt=4;$('rest').classList.remove('go');$('rest').hidden=false;restT=setInterval(tick,250);tick();
+  }
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden||!wakeOn)return;
+    screenOn();if(actx&&actx.state!=='running')actx.resume().catch(function(){});
+  });
+  function showBeep(){
+    var m=beepMode();[].forEach.call(document.querySelectorAll('#rsBeep button'),function(b){b.setAttribute('aria-pressed',b.dataset.b===m)});
+    $('rsBeepN').textContent=m==='mix'?'Plays over your music, also on Bluetooth. Turn the iPhone silent switch off to hear it.':m==='solo'?'Plays even when the iPhone is on silent, but iOS may stop your music.':'No sound. The timer turns green when rest is over.';
+    $('rsTest').hidden=m==='off';
+  }
   function startRest(sec,name,j){
-    try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume()}catch(e){}
     restTot=sec||90;restEnd=Date.now()+restTot*1000;
     var p=plan(),pe=p&&p.ex.filter(function(x){return x.n===name})[0];
     restInfo=pe&&j<pe.sets.length-1?'Next: '+name+' · set '+(j+2):'Next exercise';
-    $('restN').textContent=restInfo;$('rest').classList.remove('go');$('rest').hidden=false;tick();clearInterval(restT);restT=setInterval(tick,250);
+    $('restN').textContent=restInfo;runRest();
   }
   function tick(){
     var left=(restEnd-Date.now())/1000;
     $('restT').textContent=mmss(Math.ceil(left));
     $('restBar').style.width=Math.max(0,Math.min(100,left/restTot*100))+'%';
-    if(left<=0){clearInterval(restT);beep();$('restT').textContent='Go!';$('restN').textContent='Rest is over. '+restInfo;$('rest').classList.add('go');setTimeout(function(){if(Date.now()>=restEnd+5000)$('rest').hidden=true},6000)}
+    if(left<=0){
+      clearInterval(restT);if(left>-15)beep();
+      $('restT').textContent='Go!';$('restN').textContent='Rest is over. '+restInfo;$('rest').classList.add('go');
+      restHide=setTimeout(stopRest,6000);return;
+    }
+    var c=Math.ceil(left);if(c<=3&&c<restCnt){restCnt=c;tickBeep()}
   }
   $('rest').addEventListener('click',function(e){var a=e.target.dataset&&e.target.dataset.r;if(!a)return;
-    if(a==='skip'){clearInterval(restT);$('rest').hidden=true;return}
-    var d=+a;restEnd+=d*1000;restTot=Math.max(1,restTot+d);clearInterval(restT);restT=setInterval(tick,250);$('rest').classList.remove('go');tick();
+    if(a==='skip'){stopRest();return}
+    var d=+a;restEnd+=d*1000;restTot=Math.max(1,restTot+d);$('restN').textContent=restInfo;runRest();
   });
   // Workout clock
   setInterval(function(){
@@ -1178,7 +1238,7 @@ html:not([data-app=workout]) .nav{display:none!important}
     if(!plan())return;
     var s=touch();s.keep=true;if(!s.start)s.start=Date.now();s.fin=new Date().toISOString();
     var done=0,skipped=0;s.ex.forEach(function(e){var d=e.sets.filter(function(x){return x.d}).length;done+=d;if(!d)skipped++});
-    saveW();clearInterval(restT);$('rest').hidden=true;renderW();
+    saveW();stopRest();renderW();
     $('wMsg').textContent='Workout saved: '+done+' set(s) done'+(skipped?', '+skipped+' exercise(s) skipped':'')+'.'+(function(){var r=newPRs();return r.length?' New records: '+r.join('; ')+'!':''})()+(cid()?' Sending to Google Drive…':'');
     if(cid())driveSave('save');
   });
@@ -1186,7 +1246,7 @@ html:not([data-app=workout]) .nav{display:none!important}
     var k=wKey(),s=wlog[k];
     if(!s||!(s.start||s.ex.some(function(e){return e.skip||e.sets.some(function(x){return x.d})}))){$('wMsg').textContent='Nothing to reset. This workout has not started yet.';return}
     if(!confirm('Reset this workout?\n\nAll ticks and the clock for today go back to zero. Your plan and your past workouts stay.'))return;
-    delete wlog[k];sv('gymwlog',wlog);HC=null;clearInterval(restT);$('rest').hidden=true;
+    delete wlog[k];sv('gymwlog',wlog);HC=null;stopRest();
     renderW();tickClock();window.scrollTo(0,0);$('wMsg').textContent='Workout reset. Tap Start workout when you are ready.';
   });
   function workoutRows(){
